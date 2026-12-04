@@ -7,6 +7,8 @@
     </a>
 </p>
 
+THIS IS A FORK MADE BY AI FOR PERSONAL USE
+
 # About Remote
 
 [Cider Remote](https://cider.sh/remote) is a native iOS app, built with [SwiftUI](https://developer.apple.com/swiftui/) and [Socket.io](https://socket.io/), that gives remote controls to [Cider](https://cider.sh/).
