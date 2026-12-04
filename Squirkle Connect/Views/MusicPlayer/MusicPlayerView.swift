@@ -28,6 +28,7 @@ struct MusicPlayerView: View {
 
     // Queue & Playing
     @State private var hasPlayed = false
+    @State private var liveActivityUpdate: Task<Void, Never>? = nil
     @State private var queueItems: [Track] = []
     @State private var sourceQueue: Queue?
     @State private var currentTrack: Track?
@@ -92,6 +93,18 @@ struct MusicPlayerView: View {
     // MARK: - View
 
     var body: some View {
+        playerBody
+            .onChange(of: currentTrack?.id) { _, _ in scheduleLiveActivityUpdate() }
+            .onChange(of: isPlaying) { _, _ in scheduleLiveActivityUpdate() }
+            .onChange(of: duration) { _, _ in scheduleLiveActivityUpdate() }
+            .onChange(of: currentTime) { old, new in
+                // Normal ticks are ignored; only a seek moves the progress bar
+                if abs(new - old) > 3 { scheduleLiveActivityUpdate() }
+            }
+    }
+
+    @ViewBuilder
+    private var playerBody: some View {
         ZStack {
             if userDevice.horizontalOrientation.isPortrait() {
                 self.portrait
@@ -636,6 +649,19 @@ struct MusicPlayerView: View {
 #endif
     }
 
+    // MARK: - Live Activity
+
+    /// Waits briefly so a burst of player changes becomes a single update
+    private func scheduleLiveActivityUpdate() {
+        liveActivityUpdate?.cancel()
+        liveActivityUpdate = Task { @MainActor in
+            try? await Task.sleep(for: .milliseconds(600))
+            guard !Task.isCancelled, let currentTrack else { return }
+
+            await liveActivity.show(currentTrack, position: currentTime, duration: duration, isPlaying: isPlaying)
+        }
+    }
+
     // MARK: - Model
 
     func startListening() {
@@ -655,9 +681,6 @@ struct MusicPlayerView: View {
             Task {
                 await self.getCurrentTrack()
 
-                if let currentTrack = self.currentTrack {
-                    self.liveActivity.startActivity(using: currentTrack)
-                }
 
 //                AppDelegate.shared.scheduleAppRefresh()
                 if #available(iOS 18.0, *) {
@@ -681,9 +704,6 @@ struct MusicPlayerView: View {
                     case "playbackStatus.nowPlayingItemDidChange":
                         if let info = playbackData["data"] as? [String: Any] {
                             self.updateTrackInfo(info)
-                            if let currentTrack = self.currentTrack {
-                                self.liveActivity.startActivity(using: currentTrack)
-                            }
                         }
                     case "playbackStatus.playbackStateDidChange":
                         if let info = playbackData["data"] as? [String: Any] {

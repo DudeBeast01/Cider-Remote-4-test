@@ -79,6 +79,39 @@ class LiveActivityManager {
         print("UPDATED2 LIVE ACTIVITY")
     }
 
+    /// Starts the activity, or brings it up to date with the player
+    func show(_ track: Track, position: Double, duration: Double, isPlaying: Bool) async {
+        guard let device else { return }
+
+        var display = DisplayingTrack(from: track)
+        display.position = position
+        display.duration = duration > 0 ? duration : track.duration
+        display.isPlaying = isPlaying
+        display.thumbnail = LiveArtwork.thumbnail(from: track.artworkData)
+        let state = NowPlayingLiveActivity.NowPlayingAttributes.ContentState(trackInfo: display)
+
+        if let activity {
+            let isNewSong = activity.content.state.trackInfo.id != track.id
+            await activity.update(
+                .init(state: state, staleDate: nil),
+                alertConfiguration: alertLiveActivity && isNewSong ? .init(
+                    title: "Squirkle Connect",
+                    body: "Now Playing: \(track.title) by \(track.artist)",
+                    sound: .default
+                ) : nil
+            )
+        } else {
+            do {
+                lastActivity = try Activity.request(
+                    attributes: .init(device: device),
+                    content: .init(state: state, staleDate: nil, relevanceScore: 9.0)
+                )
+            } catch {
+                print("Couldn't start Live Activity: \(error)")
+            }
+        }
+    }
+
     func stopActivity() {
         guard let activity else { return }
         
@@ -97,6 +130,12 @@ class LiveActivityManager {
         let title: String
         let artist: String
         let artworkURL: URL?
+        /// A tiny JPEG, as Live Activities can't download images and updates are limited to 4 KB
+        var thumbnail: Data? = nil
+        var duration: Double = 0
+        var position: Double = 0
+        var updatedAt: Date = .now
+        var isPlaying: Bool = false
 
         init(title: String, artist: String, artworkURL: URL? = nil) {
             self.id = UUID().uuidString

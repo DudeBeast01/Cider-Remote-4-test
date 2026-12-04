@@ -69,6 +69,12 @@ struct LiveActivityManager {
         let title: String
         let artist: String
         let artworkURL: URL?
+        /// A tiny JPEG, as Live Activities can't download images and updates are limited to 4 KB
+        var thumbnail: Data? = nil
+        var duration: Double = 0
+        var position: Double = 0
+        var updatedAt: Date = .now
+        var isPlaying: Bool = false
 
         init(title: String, artist: String, artworkURL: URL? = nil) {
             self.id = UUID().uuidString
