@@ -2,7 +2,7 @@
 
 import UIKit
 
-/// The device in-use by the user to run Cider Remote
+/// The device in-use by the user to run Squirkle Connect
 class UserDevice: ObservableObject {
     static let shared: UserDevice = .init()
 

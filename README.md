@@ -9,16 +9,16 @@
 
 THIS IS A FORK MADE BY AI FOR PERSONAL USE
 
-# About Cider iOS
+# About Squirkle Connect
 
-Cider iOS is a native iOS app, built with [SwiftUI](https://developer.apple.com/swiftui/) and [Socket.io](https://socket.io/), that gives remote controls to [Cider](https://cider.sh/).
+Squirkle Connect is a native iOS app, built with [SwiftUI](https://developer.apple.com/swiftui/) and [Socket.io](https://socket.io/), that gives remote controls to [Cider](https://cider.sh/).
 
-Cider iOS is a fork of [Cider Remote](https://cider.sh/remote), for iPhone and iPad, with these features:
+Squirkle Connect is a fork of [Cider Remote](https://cider.sh/remote), for iPhone and iPad, with these features:
 
 > [!NOTE]
-> Cider iOS 4.0.0 should work with previous version of Cider 
+> Squirkle Connect 4.0.0 should work with previous version of Cider 
 
-- Seamless communications between Cider iOS and [Cider](https://cider.sh/)
+- Seamless communications between Squirkle Connect and [Cider](https://cider.sh/)
 - Live Activity with the playing track and quick actions ([ActivityKit](https://developer.apple.com/documentation/ActivityKit), iOS 16.1+)
 - Horizontal Layout (Landscape)
 - Queue Management
@@ -30,7 +30,7 @@ Cider iOS is a fork of [Cider Remote](https://cider.sh/remote), for iPhone and i
 
 # Feedback
 
-To make a feedback about Cider Remote, you can do the following:
+To make a feedback about Squirkle Connect, you can do the following:
 
 - You can [write a review](https://apps.apple.com/app/id6670149407?action=write-review) on the App Store.
 - You can send a feedback on TestFlight with an attached screenshot or not. It is recommended to also share your email address with your TestFlight feedback, but not required.
@@ -40,7 +40,7 @@ To make a feedback about Cider Remote, you can do the following:
 
 # Connection Guide
 
-This guide may help you through the connection of Cider iOS to Cider\
+This guide may help you through the connection of Squirkle Connect to Cider\
 _This guide works for iPhones and iPads in iOS 17 or later_
 
 ### Prerequisites
@@ -50,7 +50,7 @@ _This guide works for iPhones and iPads in iOS 17 or later_
 - For WAN mode, you can control Cider from anywhere, as long as both devices have internet access.
 - Cider's RPC server should be enabled.
 
-### Setting Up Cider iOS
+### Setting Up Squirkle Connect
 
 #### LAN Mode (Local Area Network)
 
@@ -63,7 +63,7 @@ _This guide works for iPhones and iPads in iOS 17 or later_
    - Click on **Create QR Code**.
 
 2. **Connect Your iPhone to Cider (LAN Mode):**
-   - Launch the Cider iOS app on your iPhone.
+   - Launch the Squirkle Connect app on your iPhone.
    - Tap on the "Add a New Cider Device" button. This will open a QR code scanner.
    - Scan the QR Code on Cider, then choose your device's name.
 
@@ -75,20 +75,20 @@ If you need to control Cider from a different network or while away from home, y
    - Follow steps 1 and 2 from LAN mode to add a new Cider device.
    - When prompted to select the connection method, choose **WAN** instead of **LAN**.
    - Continue pairing your iPhone with Cider by scanning the QR code as before.
-   - Once paired, Cider iOS will allow you to control playback from anywhere with internet access (thanks to [localtunnel](https://theboroer.github.io/localtunnel-www/)), not just on the same local network.
+   - Once paired, Squirkle Connect will allow you to control playback from anywhere with internet access (thanks to [localtunnel](https://theboroer.github.io/localtunnel-www/)), not just on the same local network.
 
 ## Important Notes
 
-- **LAN Mode:** Cider iOS works over a local network, using the RPC server on port **10767**. Ensure that both your iPhone and Cider are on the same network.
-- **WAN Mode:** Cider iOS in WAN mode allows for control from anywhere with internet access. Be sure that both devices have a stable internet connection.
-- **Firewall Settings:** If Cider iOS cannot connect to Cider, you may need to allow Cider or port **10767** through your computer’s firewall.
-- **Connectivity:** Both the Cider RPC server and WebSocket need to be enabled in settings for Cider iOS to function correctly.
+- **LAN Mode:** Squirkle Connect works over a local network, using the RPC server on port **10767**. Ensure that both your iPhone and Cider are on the same network.
+- **WAN Mode:** Squirkle Connect in WAN mode allows for control from anywhere with internet access. Be sure that both devices have a stable internet connection.
+- **Firewall Settings:** If Squirkle Connect cannot connect to Cider, you may need to allow Cider or port **10767** through your computer’s firewall.
+- **Connectivity:** Both the Cider RPC server and WebSocket need to be enabled in settings for Squirkle Connect to function correctly.
 
 ## Troubleshooting
 
 ### Common Issues & Solutions
 
-- **Cider iOS Cannot Find Cider (LAN):**
+- **Squirkle Connect Cannot Find Cider (LAN):**
 
   - Ensure that both your iPhone and Cider client are connected to the same local network.
   - Check if the RPC server is running on Cider (port 10767).
@@ -106,12 +106,12 @@ If you need to control Cider from a different network or while away from home, y
   - Ensure that the QR code is clearly visible and well-lit when scanning with your iPhone.
   - If the scan fails, try moving your phone closer or further away from the screen.
 
-By following these steps, you should be able to set up and use Cider iOS without any issues, whether on LAN or WAN.
+By following these steps, you should be able to set up and use Squirkle Connect without any issues, whether on LAN or WAN.
 
-# Beta of Cider Remote
+# Beta of Squirkle Connect
 
 > [!IMPORTANT]
-> Cider Remote's beta allows users to test new features before they release on the App Store, which might use capabilities that will be available in iOS Beta versions, be careful though, bugs may occur more often in beta than in the [App Store](https://apps.apple.com/app/id6670149407) version. Make sure to report bugs and issues through [a feedback](#feedback).
+> Squirkle Connect's beta allows users to test new features before they release on the App Store, which might use capabilities that will be available in iOS Beta versions, be careful though, bugs may occur more often in beta than in the [App Store](https://apps.apple.com/app/id6670149407) version. Make sure to report bugs and issues through [a feedback](#feedback).
 
 Join the [TestFlight beta](https://testflight.apple.com/join/qTeV2T2w) here.
 

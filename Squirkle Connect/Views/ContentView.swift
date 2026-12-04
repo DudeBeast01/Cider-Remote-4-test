@@ -91,7 +91,7 @@ struct UpdatePromptView: View {
     var prompt: Prompt {
         var p: Prompt = Prompt(
             symbol: "wand.and.sparkles.inverse",
-            title: "Cider iOS v4.0.0",
+            title: "Squirkle Connect v4.0.0",
             view: AnyView(self.txt),
             actionLabel: "OK",
             action: {
@@ -108,7 +108,7 @@ struct UpdatePromptView: View {
     }
 
     var txt: some View {
-        Text("Welcome to Cider iOS Beta v4.0.0. Please remember to report bugs and issues within the TestFlight feedback feature or GitHub issues. Cheers, Lumaa")
+        Text("Welcome to Squirkle Connect Beta v4.0.0. Please remember to report bugs and issues within the TestFlight feedback feature or GitHub issues. Cheers, Lumaa")
             .font(.subheadline)
             .multilineTextAlignment(.leading)
             .padding(.horizontal)
@@ -228,7 +228,7 @@ struct CameraPromptView: View {
     @ViewBuilder
     var text: some View {
         VStack(alignment: .leading, spacing: 14) {
-            Text("Cider iOS needs access to your camera to scan the device's QR code")
+            Text("Squirkle Connect needs access to your camera to scan the device's QR code")
                 .multilineTextAlignment(.leading)
 
             Text("Devices cannot be added without the camera and/or the QR code")

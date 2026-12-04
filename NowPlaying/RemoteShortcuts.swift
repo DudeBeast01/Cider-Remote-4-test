@@ -13,7 +13,7 @@ struct RemoteShortcuts: AppShortcutsProvider {
                     "Play on \(.applicationName)",
                     "Stop \(.applicationName)"
                 ],
-                shortTitle: "Play/Pause Cider iOS",
+                shortTitle: "Play/Pause Squirkle Connect",
                 systemImageName: "playpause.fill"
             )
         ]

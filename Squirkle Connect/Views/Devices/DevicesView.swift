@@ -171,7 +171,7 @@ struct DevicesView: View {
                 .scaledToFit()
                 .frame(height: 40)
 
-            Text("Cider iOS")
+            Text("Squirkle Connect")
                 .font(.title2)
                 .fontWeight(.bold)
         }

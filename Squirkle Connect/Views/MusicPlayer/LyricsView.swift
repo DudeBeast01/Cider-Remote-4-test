@@ -35,7 +35,7 @@ struct LyricsView: View {
 			case .studio:
 				return "User Submitted"
             case .cache:
-                return "Cider iOS (Cache)"
+                return "Squirkle Connect (Cache)"
         }
     }
 

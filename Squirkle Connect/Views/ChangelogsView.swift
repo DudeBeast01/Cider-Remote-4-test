@@ -61,7 +61,7 @@ struct ChangelogsView: View {
             Divider()
 
             HStack(spacing: 8) {
-                Text("Cider iOS \(changelog.version)")
+                Text("Squirkle Connect \(changelog.version)")
                     .foregroundStyle(Color(uiColor: UIColor.label))
 
                 Image(systemName: "chevron.forward")
@@ -78,7 +78,7 @@ struct ChangelogsView: View {
     @ViewBuilder
     private func list(changelog: Changelog) -> some View {
         HStack(spacing: 8) {
-            Text("Cider iOS \(changelog.version)")
+            Text("Squirkle Connect \(changelog.version)")
                 .foregroundStyle(Color(uiColor: UIColor.label))
 
             Spacer()
@@ -262,7 +262,7 @@ struct Changelog: Hashable, Identifiable {
                 }
                 .padding()
             }
-            .navigationTitle(Text("Cider iOS v\(self.version)"))
+            .navigationTitle(Text("Squirkle Connect v\(self.version)"))
             .navigationBarTitleDisplayMode(.large)
             .toolbarTitleDisplayMode(.inlineLarge)
             .toolbar {
@@ -286,7 +286,7 @@ extension Changelog {
         var temp = Changelog(version: "4.0.0", authors: ["Lumaa", "Deadfrost"], commits: "41dc79a...v4")
         temp = temp
             .setChanges(additions: [
-				"A brand new onboarding screen, showcasing Cider iOS's best features",
+				"A brand new onboarding screen, showcasing Squirkle Connect's best features",
 				"Compatibility with Cider 4.x",
 				"Cross-compatibility with previous versions of Cider",
                 "Cider Collective team in the contributors screen",
@@ -294,19 +294,19 @@ extension Changelog {
                 "Animated album covers",
                 "Shuffle, repeat and autoplay buttons at the top of the queue (thanks gabrielzv1233!)",
                 "Horizontal Layout can now have the queue enabled",
-				"Cider iOS can get lyrics from Taproom's Lyrics Studio (using LyricsStudioKit)",
+				"Squirkle Connect can get lyrics from Taproom's Lyrics Studio (using LyricsStudioKit)",
                 "Share lyrics by tap-and-holding a lyric (except Immersive Lyrics)",
                 "Tap a lyric to go and listen to it (except Immersive Lyrics)",
                 "Left-to-right and right-to-left lyrics (except Immersive Lyrics)",
-                "Cider iOS now displays the audio quality (Dolby Atmos, Lossless, Hi-Res Lossless...)",
+                "Squirkle Connect now displays the audio quality (Dolby Atmos, Lossless, Hi-Res Lossless...)",
                 "Added a \"Show Album\" button in the Library Browser when viewing a playlist",
                 "Slowly moving color gradient in the background",
 				"Moved close button to the ellipsis menu: \"Close device\"",
                 "Swipe a Cider device to the left to send your iPhone's/iPad's playing song to Cider",
-                "New \"Cider iOS\" title integrated in the screen's top bar"
+                "New \"Squirkle Connect\" title integrated in the screen's top bar"
             ], modifications: [
                 "Temporary?: iOS 26+ only",
-                "The \"Cider Devices\" title has been replaced with \"Cider iOS\"",
+                "The \"Cider Devices\" title has been replaced with \"Squirkle Connect\"",
                 "\"Library Browser\" button is always displayed now",
                 "A more Apple Music-like user interface when remote-ing",
                 "Much simpler, less buggy device list",
@@ -314,7 +314,7 @@ extension Changelog {
                 "More Liquid Glass",
                 "Contributors screen moved in the copyright section",
                 "Smaller \"Library Browser\" button to fit its new location",
-                "The message about Cider 4.x & Cider iOS v4.0.0 will now re-appear with new text",
+                "The message about Cider 4.x & Squirkle Connect v4.0.0 will now re-appear with new text",
                 "Changed macOS icon for default macOS icon",
                 "Changed Connection Guide icon",
 				"Updated Connection Guide for Cider 4.x",
@@ -330,7 +330,7 @@ extension Changelog {
                 "\"Use Dynamic Colors\", \"Button Size\" settings, and contributors text in the settings",
                 "View Models"
             ])
-        temp = temp.setNotes(headerNote: "Cider iOS v4.0.0 is full redesign of the app and goes along with Cider 4's new logistic")
+        temp = temp.setNotes(headerNote: "Squirkle Connect v4.0.0 is full redesign of the app and goes along with Cider 4's new logistic")
         return temp
     }
 
@@ -338,7 +338,7 @@ extension Changelog {
     static var v311: Changelog {
         var temp = Changelog(version: "3.1.1", authors: ["Lumaa"], commits: "2021475...41dc79a")
         temp = temp
-            .setChanges(additions: ["A message about Cider 4 & Cider iOS v4.0.0 will now appear"], modifications: ["Fix: Playlists won't crash the app anymore"])
+            .setChanges(additions: ["A message about Cider 4 & Squirkle Connect v4.0.0 will now appear"], modifications: ["Fix: Playlists won't crash the app anymore"])
         return temp
     }
 
@@ -364,16 +364,16 @@ extension Changelog {
                 "Share album covers from the Library Browser",
                 "Major improvements in Cider devices handling",
                 "Fix: Moving tracks in a one-track-long queue will no longer crash",
-                "Fix: Local songs won't crash Cider iOS anymore (thanks gabrielzv1233!)",
+                "Fix: Local songs won't crash Squirkle Connect anymore (thanks gabrielzv1233!)",
                 "Fix: Queue will appear empty if a single track is played",
-                "Fix: Cider iOS now tries Apple Music's lyrics then Musixmatch's lyrics correctly",
+                "Fix: Squirkle Connect now tries Apple Music's lyrics then Musixmatch's lyrics correctly",
                 "Fix: Immersive Lyrics don't instantly jump from one lyric to another",
                 "Fix: Cider icon would clip through the Live Activity on macOS Tahoe 26"
             ], removals: [
-                "All iOS 16 devices are now unsupported by Cider iOS due to the limitations of Swift",
+                "All iOS 16 devices are now unsupported by Squirkle Connect due to the limitations of Swift",
                 "\"Auto-refresh\" setting, force enabled now"
             ])
-        return temp.setNotes(headerNote: "Cider iOS goes through its Liquid Glass revolution thanks to iOS 26")
+        return temp.setNotes(headerNote: "Squirkle Connect goes through its Liquid Glass revolution thanks to iOS 26")
     }
 
     /// Remote 3.0.3
@@ -424,9 +424,9 @@ extension Changelog {
                 "Immersive Lyrics (only in Horizontal Layout)",
                 "Apple Music lyric provider",
                 "\"Device Information\" setting to display advanced info about Cider devices",
-                "\"Review Cider iOS\" and \"Share Cider iOS\" buttons in the settings"
+                "\"Review Squirkle Connect\" and \"Share Squirkle Connect\" buttons in the settings"
             ], modifications: [
-                "The lyric provider displays the correct lyric provider, and \"Cider iOS (Cache)\" when the lyrics are obtained from the cache",
+                "The lyric provider displays the correct lyric provider, and \"Squirkle Connect (Cache)\" when the lyrics are obtained from the cache",
                 "Added the \"Favorite\" in the additional actions (ellipsis menu)",
                 "The \"Cider Devices\" header is now smaller to fit the horizontal layout",
                 "Live Activities are now available for iOS 16.1 users",
@@ -466,6 +466,6 @@ extension Changelog {
                 "The \"Album Art Size\" setting, defaulted to large"
             ])
         return temp
-            .setNotes(headerNote: "Cider iOS 3.0.0 releases along with Cider 3.0.0, this update greatly improves the UI.")
+            .setNotes(headerNote: "Squirkle Connect 3.0.0 releases along with Cider 3.0.0, this update greatly improves the UI.")
     }
 }

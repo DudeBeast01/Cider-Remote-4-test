@@ -111,7 +111,7 @@ struct LyricShare: View {
                     .scaledToFit()
                     .frame(width: 35, height: 35)
 
-                Text("Cider iOS")
+                Text("Squirkle Connect")
                     .font(.callout.bold())
                     .foregroundStyle(Color.white)
             }

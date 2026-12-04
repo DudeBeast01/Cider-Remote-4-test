@@ -34,7 +34,7 @@ struct SettingsView: View {
                             openURL(url)
                         }
                     } label: {
-                        Label("Review Cider Remote", systemImage: "star.fill")
+                        Label("Review Squirkle Connect", systemImage: "star.fill")
                     }
                 }
 
@@ -106,7 +106,7 @@ struct SettingsView: View {
                     }
 
                     if let url = URL(string: "https://apple.co/4k6ISFv") {
-                        ShareLink("Share Cider Remote", item: url)
+                        ShareLink("Share Squirkle Connect", item: url)
                     }
                 }
             }

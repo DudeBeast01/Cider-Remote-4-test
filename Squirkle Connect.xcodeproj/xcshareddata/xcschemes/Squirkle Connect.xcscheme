@@ -16,9 +16,9 @@
             <BuildableReference
                BuildableIdentifier = "primary"
                BlueprintIdentifier = "FA14E3462C7CA1C200904A49"
-               BuildableName = "Cider Remote.app"
-               BlueprintName = "Cider Remote"
-               ReferencedContainer = "container:Cider Remote.xcodeproj">
+               BuildableName = "Squirkle Connect.app"
+               BlueprintName = "Squirkle Connect"
+               ReferencedContainer = "container:Squirkle Connect.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
       </BuildActionEntries>
@@ -36,9 +36,9 @@
             <BuildableReference
                BuildableIdentifier = "primary"
                BlueprintIdentifier = "FA14E3562C7CA1C300904A49"
-               BuildableName = "Cider RemoteTests.xctest"
-               BlueprintName = "Cider RemoteTests"
-               ReferencedContainer = "container:Cider Remote.xcodeproj">
+               BuildableName = "Squirkle ConnectTests.xctest"
+               BlueprintName = "Squirkle ConnectTests"
+               ReferencedContainer = "container:Squirkle Connect.xcodeproj">
             </BuildableReference>
          </TestableReference>
          <TestableReference
@@ -47,9 +47,9 @@
             <BuildableReference
                BuildableIdentifier = "primary"
                BlueprintIdentifier = "FA14E3602C7CA1C300904A49"
-               BuildableName = "Cider RemoteUITests.xctest"
-               BlueprintName = "Cider RemoteUITests"
-               ReferencedContainer = "container:Cider Remote.xcodeproj">
+               BuildableName = "Squirkle ConnectUITests.xctest"
+               BlueprintName = "Squirkle ConnectUITests"
+               ReferencedContainer = "container:Squirkle Connect.xcodeproj">
             </BuildableReference>
          </TestableReference>
       </Testables>
@@ -69,9 +69,9 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "FA14E3462C7CA1C200904A49"
-            BuildableName = "Cider Remote.app"
-            BlueprintName = "Cider Remote"
-            ReferencedContainer = "container:Cider Remote.xcodeproj">
+            BuildableName = "Squirkle Connect.app"
+            BlueprintName = "Squirkle Connect"
+            ReferencedContainer = "container:Squirkle Connect.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
       <AdditionalOptions>
@@ -93,9 +93,9 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "FA14E3462C7CA1C200904A49"
-            BuildableName = "Cider Remote.app"
-            BlueprintName = "Cider Remote"
-            ReferencedContainer = "container:Cider Remote.xcodeproj">
+            BuildableName = "Squirkle Connect.app"
+            BlueprintName = "Squirkle Connect"
+            ReferencedContainer = "container:Squirkle Connect.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
    </ProfileAction>

@@ -21,8 +21,8 @@ struct ConnectionGuideView: View {
                     Text("Connection Steps:")
                         .font(.title2.bold())
                     VStack(alignment: .leading, spacing: 15) {
-                        GuideStep(number: 1, text: "Launch the Cider iOS app on your iPhone, and tap the plus icon, in the top right corner.")
-						GuideStep(number: 2, text: "On Cider on your computer, a consent dialog should have appeared. Allow Cider iOS with all the selected scopes.")
+                        GuideStep(number: 1, text: "Launch the Squirkle Connect app on your iPhone, and tap the plus icon, in the top right corner.")
+						GuideStep(number: 2, text: "On Cider on your computer, a consent dialog should have appeared. Allow Squirkle Connect with all the selected scopes.")
 						GuideStep(number: 3, text: "If a QR code scanner appeared, on Cider on your computer, visit 'Help > Connect a Remote app' and create a device.")
                         GuideStep(number: 4, text: "Give a name to your scanned device, make it simple to understand for clarity.")
                         GuideStep(number: 5, text: "Your iPhone should now be paired with Cider.")
@@ -35,7 +35,7 @@ struct ConnectionGuideView: View {
                     BulletedList(items: [
                         "Ensure both devices are on the same network",
                         "Check if Cider's RPC server is running (port 10767)",
-                        "Restart both Cider and Cider iOS",
+                        "Restart both Cider and Squirkle Connect",
                         "Check firewall settings (see below)"
                     ])
                     
@@ -50,7 +50,7 @@ struct ConnectionGuideView: View {
                     Text("For QR code scanning issues:")
                         .font(.title2.bold())
                     BulletedList(items: [
-                        "Check if Cider iOS has access to your camera",
+                        "Check if Squirkle Connect has access to your camera",
                         "Ensure the QR code is clearly visible and well-lit",
                         "Try adjusting the distance between your phone and the screen"
                     ])
