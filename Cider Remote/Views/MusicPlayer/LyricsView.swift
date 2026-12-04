@@ -90,7 +90,7 @@ struct LyricsView: View {
             }
         }
         .foregroundStyle(colorScheme == .dark ? .white : .black)
-        .task {
+        .task(id: currentTrack?.lyricsKey) {
             await self.fetchAllLyrics()
         }
         .onChange(of: currentTime) { _, newTime in
@@ -122,14 +122,20 @@ struct LyricsView: View {
 
 
     private func fetchAllLyrics() async {
-        defer { self.isLoading = false }
+        // Clear the previous song's lyrics before loading the next
+        self.lyrics = []
+        self.activeLine = nil
+        self.lyricsProvider = nil
         self.isLoading = true
 
-		guard await self.fetchLyricsStudio() == false else { return } // Cider Lyrics Studio (powered by LyricsStudioKit)
+        // A newer song cancels this load, and then the new load owns isLoading
+        defer { if !Task.isCancelled { self.isLoading = false } }
 
-		guard await self.fetchLyricsAm() == false else { return }
+        guard await self.fetchLyricsStudio() == false, !Task.isCancelled else { return } // Cider Lyrics Studio (powered by LyricsStudioKit)
 
-		guard await self.fetchLyricsMxm() == false else { return }
+        guard await self.fetchLyricsAm() == false, !Task.isCancelled else { return }
+
+        _ = await self.fetchLyricsMxm()
     }
 
     /// Returns true if the lyrics were found and fetched
@@ -138,7 +144,7 @@ struct LyricsView: View {
 
         print("Current track ID: \(currentTrack.id)")
 
-        if let cachedLyrics = lyricCache[currentTrack.id] {
+        if let cachedLyrics = lyricCache[currentTrack.lyricsKey] {
             print("Using cached lyrics for track: \(currentTrack.id)")
             self.lyricsProvider = .cache
             self.lyrics = cachedLyrics
@@ -163,6 +169,7 @@ struct LyricsView: View {
             req.httpBody = body
 
             let (data, response) = try await URLSession.shared.data(for: req)
+            guard !Task.isCancelled else { return false }
 
             if let http = response as? HTTPURLResponse, http.statusCode == 200 {
                 let decoder: JSONDecoder = .init()
@@ -172,19 +179,15 @@ struct LyricsView: View {
                 let lines = mxm.decodeHtml()
                 print("Parsed \(lines.count) lyric lines")
                 if lines.count > 0 {
-                    DispatchQueue.main.async {
-                        self.lyricsProvider = .mxm
-                        self.lyrics = lines
-                        self.lyricCache[currentTrack.id] = self.lyrics
-                    }
+                    self.lyricsProvider = .mxm
+                    self.lyrics = lines
+                    self.lyricCache[currentTrack.lyricsKey] = lines
                     return true
                 }
             } else {
-                self.lyrics = []
                 throw NetworkError.serverError("Couldn't reach server")
             }
         } catch {
-            self.lyrics = []
             print(error)
         }
         return false
@@ -196,7 +199,7 @@ struct LyricsView: View {
 
         print("Current track ID: \(currentTrack.id)")
 
-        if let cachedLyrics = lyricCache[currentTrack.id] {
+        if let cachedLyrics = lyricCache[currentTrack.lyricsKey] {
             print("Using cached lyrics for track: \(currentTrack.id)")
             self.lyricsProvider = .cache
             self.lyrics = cachedLyrics
@@ -209,6 +212,7 @@ struct LyricsView: View {
             print("Fetching lyrics FROM CLIENT for track: \(currentTrack.id)")
             let path: String = "/v1/catalog/\(storefront)/songs/\(currentTrack.catalogId)/lyrics?l=en-US&platform=web&art[url]=f"
 			let data = try await device.sendRequest(endpoint: "amapi/run-v3", method: "POST", body: ["path": path], version: "v1")
+            guard !Task.isCancelled else { return false }
 
 			if let jsonDict = (data as? [String: Any])?["data"] as? [[String: Any]], let lyricsData = jsonDict[0]["attributes"] as? [String: Any] {
                 guard let lyricsXml = lyricsData["ttml"] as? String, let data = lyricsXml.data(using: .utf8) else {
@@ -223,7 +227,7 @@ struct LyricsView: View {
 
                 self.lyricsProvider = .am
                 self.lyrics = ttmlParser.lyrics
-                self.lyricCache[currentTrack.id] = self.lyrics
+                self.lyricCache[currentTrack.lyricsKey] = self.lyrics
                 return true
             } else {
                 throw NetworkError.invalidResponse
@@ -241,6 +245,7 @@ struct LyricsView: View {
 
 		do {
 			let result: StudioLyricResponse = try await LyricsStudio.fetchLyrics(for: MusicItemID(rawValue: currentTrack.catalogId))
+			guard !Task.isCancelled else { return false }
 
 			guard let data: Data = result.ttml.data(using: .utf8) else { throw NetworkError.decodingError }
 
@@ -251,7 +256,7 @@ struct LyricsView: View {
 
 			self.lyricsProvider = .studio
 			self.lyrics = ttmlParser.lyrics
-			self.lyricCache[currentTrack.id] = self.lyrics
+			self.lyricCache[currentTrack.lyricsKey] = self.lyrics
 
 			return true
 		} catch {
@@ -431,6 +436,11 @@ struct LyricLineView: View {
 }
 
 // MARK: Lyric Data
+
+private extension Track {
+    /// Identifies a song for lyrics. Title and artist are included as some tracks have no ID.
+    var lyricsKey: String { "\(id)|\(title)|\(artist)" }
+}
 
 struct LyricLine: Identifiable, Equatable {
     let id = UUID()
