@@ -101,7 +101,8 @@ struct PhoneStreamingView: View {
             }
         }
         .listStyle(.insetGrouped)
-        .searchable(text: $query, prompt: "Search Apple Music")
+        // Kept at the top so it never collides with the now-playing bar
+        .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: "Search Apple Music")
         // Search on submit only: Apple limits this API to about 20 calls a minute
         .onSubmit(of: .search) {
             search()
