@@ -496,7 +496,7 @@
 				INFOPLIST_FILE = "Cider-Remote-Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = Remote;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
-				INFOPLIST_KEY_NSAppleMusicUsageDescription = "This app accesses your Apple Music library to detect currently playing music and send it to Cider for remote playback.";
+				INFOPLIST_KEY_NSAppleMusicUsageDescription = "This app accesses Apple Music to play songs on this device, and to detect what is playing so you can send it to Cider.";
 				INFOPLIST_KEY_NSCameraUsageDescription = "We need to access your camera to scan QR codes.";
 				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "We need to access your local network to access Cider clients.";
 				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "Cider Remote can add artworks to your photo library.";
@@ -539,7 +539,7 @@
 				INFOPLIST_FILE = "Cider-Remote-Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = Remote;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
-				INFOPLIST_KEY_NSAppleMusicUsageDescription = "This app accesses your Apple Music library to detect currently playing music and send it to Cider for remote playback.";
+				INFOPLIST_KEY_NSAppleMusicUsageDescription = "This app accesses Apple Music to play songs on this device, and to detect what is playing so you can send it to Cider.";
 				INFOPLIST_KEY_NSCameraUsageDescription = "We need to access your camera to scan QR codes.";
 				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "We need to access your local network to access Cider clients.";
 				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "Cider Remote can add artworks to your photo library.";
