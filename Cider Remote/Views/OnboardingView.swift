@@ -60,7 +60,7 @@ struct OnboardingView: View {
 	var features: some View {
 		ScrollView(.vertical, showsIndicators: false) {
 			VStack(spacing: 20) {
-				Text("Welcome to Cider Remote")
+				Text("Welcome to Cider iOS")
 					.font(.title2.bold())
 					.scrollTransition { content, phase in
 						content
@@ -142,13 +142,13 @@ struct OnboardingView: View {
 				case .libraryBrowser:
 					return .init("Library Browser", description: "Browse your Apple Music library, play songs, count down future albums", systemImage: "book")
 				case .horizontalLayout:
-					return .init("Horizontal Layout", description: "Landscape or portrait, Remote will always have the perfect layout", systemImage: "iphone.landscape")
+					return .init("Horizontal Layout", description: "Landscape or portrait, Cider iOS will always have the perfect layout", systemImage: "iphone.landscape")
 				case .lyrics:
 					return .init("Sing along!", description: "Sing your favorite songs' lyrics at all times, and share them online!", systemImage: "music.microphone")
 				case .studio:
-					return .init("Sing together!", description: "Remote supports user submitted lyrics through Taproom!", systemImage: "person.3.fill")
+					return .init("Sing together!", description: "Cider iOS supports user submitted lyrics through Taproom!", systemImage: "person.3.fill")
 				case .controlCenter:
-					return .init("Control Center actions", description: "Not in Remote? Control Cider through the Control Center", systemImage: "switch.2")
+					return .init("Control Center actions", description: "Not in Cider iOS? Control Cider through the Control Center", systemImage: "switch.2")
 			}
 		}
 	}

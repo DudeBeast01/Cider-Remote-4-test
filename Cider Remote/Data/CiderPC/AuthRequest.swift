@@ -134,7 +134,7 @@ fileprivate struct CompleteResponse: Decodable {
 
 extension AuthRequest {
 	static var remoteRequest: AuthRequest {
-		return .init(name: "Cider Remote", image: .remoteImage, scopes: [.playback, .queue, .audio, .library])
+		return .init(name: "Cider iOS", image: .remoteImage, scopes: [.playback, .queue, .audio, .library])
 	}
 }
 

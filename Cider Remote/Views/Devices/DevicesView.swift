@@ -171,7 +171,7 @@ struct DevicesView: View {
                 .scaledToFit()
                 .frame(height: 40)
 
-            Text("Remote")
+            Text("Cider iOS")
                 .font(.title2)
                 .fontWeight(.bold)
         }
