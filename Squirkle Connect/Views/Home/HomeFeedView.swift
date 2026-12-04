@@ -11,6 +11,7 @@ struct HomeFeedView: View {
     @State private var shelves: [HomeShelf] = []
     @State private var isLoading: Bool = false
     @State private var playFailed: Bool = false
+    @State private var failure: String? = nil
 
     /// Reloads when the device comes online or the token changes
     private var loadKey: String {
@@ -19,7 +20,12 @@ struct HomeFeedView: View {
 
     var body: some View {
         Section {
-            status
+            // The container stays put while its content changes. With the task on
+            // `status` itself, showing the spinner could cancel the load.
+            VStack {
+                status
+            }
+                .frame(maxWidth: .infinity, alignment: .leading)
                 .task(id: loadKey) {
                     await load()
                 }
@@ -60,8 +66,15 @@ struct HomeFeedView: View {
             ProgressView()
                 .frame(maxWidth: .infinity)
         } else if shelves.isEmpty {
-            Button("Nothing loaded. Try again") {
-                Task { await load() }
+            VStack(alignment: .leading, spacing: 6) {
+                Button("Nothing loaded. Try again") {
+                    Task { await load() }
+                }
+                if let failure {
+                    Text(failure)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
             }
         } else {
             Text("Tap anything below to play it in Cider.")
@@ -100,11 +113,15 @@ struct HomeFeedView: View {
         guard device.isActive else { return }
 
         isLoading = shelves.isEmpty
-        let loaded = await HomeFeed.load(from: device)
-        // Keep what is on screen if this load was cancelled or came back empty
-        if !Task.isCancelled && !loaded.isEmpty {
-            shelves = loaded
+        let result = await HomeFeed.load(from: device)
+        // A cancelled load leaves everything to the one that replaced it
+        guard !Task.isCancelled else { return }
+
+        // Keep what is on screen if this load came back empty
+        if !result.shelves.isEmpty {
+            shelves = result.shelves
         }
+        failure = result.failure
         isLoading = false
     }
 

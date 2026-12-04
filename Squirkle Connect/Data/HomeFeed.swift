@@ -37,8 +37,24 @@ struct HomeShelf: Identifiable {
 
 /// Apple Music home content, requested through the paired Cider so it uses that account
 enum HomeFeed {
-    static func load(from device: Device) async -> [HomeShelf] {
-        let storefront = await resources(device, "/v1/me/storefront?limit=1").first?["id"] as? String ?? "us"
+    static func load(from device: Device) async -> (shelves: [HomeShelf], failure: String?) {
+        var failure: String? = nil
+
+        /// A failed request only hides its own row, and is remembered in case nothing loads
+        func resources(_ path: String) async -> [[String: Any]] {
+            do {
+                guard let json = try await device.runAppleMusicAPI(path: path) as? [[String: Any]] else {
+                    failure = "Unexpected reply for \(path)"
+                    return []
+                }
+                return json
+            } catch {
+                failure = "\(path): \(error.localizedDescription)"
+                return []
+            }
+        }
+
+        let storefront = await resources("/v1/me/storefront?limit=1").first?["id"] as? String ?? "us"
 
         var shelves: [HomeShelf] = []
         var shelfTitles: Set<String> = []
@@ -58,13 +74,13 @@ enum HomeFeed {
             }
         }
 
-        add("Recently Played", await resources(device, "/v1/me/recent/played?limit=10"))
-        add("Your Station", await resources(device, "/v1/catalog/\(storefront)/stations?filter[identity]=personal&limit=10"))
-        add("Radio", await resources(device, "/v1/catalog/\(storefront)/stations?filter[featured]=apple-music-live-radio&limit=10"))
-        add("Heavy Rotation", await resources(device, "/v1/me/history/heavy-rotation?limit=10"))
+        add("Recently Played", await resources("/v1/me/recent/played?limit=10"))
+        add("Your Station", await resources("/v1/catalog/\(storefront)/stations?filter[identity]=personal&limit=10"))
+        add("Radio", await resources("/v1/catalog/\(storefront)/stations?filter[featured]=apple-music-live-radio&limit=10"))
+        add("Heavy Rotation", await resources("/v1/me/history/heavy-rotation?limit=10"))
 
         // "Made for you" style rows, each with Apple's own heading
-        for recommendation in await resources(device, "/v1/me/recommendations?limit=10") {
+        for recommendation in await resources("/v1/me/recommendations?limit=10") {
             let attributes = recommendation["attributes"] as? [String: Any]
             let title = (attributes?["title"] as? [String: Any])?["stringForDisplay"] as? String
             let contents = (recommendation["relationships"] as? [String: Any])?["contents"] as? [String: Any]
@@ -72,11 +88,6 @@ enum HomeFeed {
             add(title ?? "For You", contents?["data"] as? [[String: Any]] ?? [])
         }
 
-        return shelves
-    }
-
-    /// A failed request only hides its own row
-    private static func resources(_ device: Device, _ path: String) async -> [[String: Any]] {
-        (try? await device.runAppleMusicAPI(path: path)) as? [[String: Any]] ?? []
+        return (shelves, failure)
     }
 }
