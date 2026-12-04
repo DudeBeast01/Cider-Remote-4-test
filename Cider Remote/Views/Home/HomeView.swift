@@ -6,6 +6,13 @@ struct HomeView: View {
 
     @AppStorage("refreshInterval") private var refreshInterval: Double = 10.0
 
+    @AppStorage("homeDeviceID") private var homeDeviceID: String = ""
+
+    /// The device Home's music comes from and plays on
+    private var homeDevice: Device? {
+        deviceManager.devices.first { $0.id.uuidString == homeDeviceID } ?? deviceManager.devices.first
+    }
+
     @State private var viewingDevice: Device? = nil
     @State private var isShowingGuide: Bool = false
 
@@ -38,6 +45,25 @@ struct HomeView: View {
                 }
             } header: {
                 Text("Your devices")
+            }
+
+            if let homeDevice {
+                if deviceManager.devices.count > 1 {
+                    Picker("Play on", selection: Binding(
+                        get: { homeDevice.id.uuidString },
+                        set: { homeDeviceID = $0 }
+                    )) {
+                        ForEach(deviceManager.devices) { device in
+                            Text(device.friendlyName).tag(device.id.uuidString)
+                        }
+                    }
+                }
+
+                // A new identity per device, so one PC's music never shows for another
+                HomeFeedView(device: homeDevice) {
+                    viewingDevice = homeDevice
+                }
+                .id(homeDevice.id)
             }
 
             Section {

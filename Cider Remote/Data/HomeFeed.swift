@@ -1,0 +1,72 @@
+import Foundation
+
+/// A playable tile on Home: a station, playlist, album or song
+struct HomeItem: Identifiable {
+    let id: String
+    let href: String
+    let title: String
+    let subtitle: String
+    let artworkURL: URL?
+
+    init?(json: [String: Any]) {
+        guard let id = json["id"] as? String,
+              let href = json["href"] as? String,
+              let attributes = json["attributes"] as? [String: Any],
+              let title = attributes["name"] as? String else { return nil }
+
+        self.id = id
+        self.href = href
+        self.title = title
+        self.subtitle = attributes["artistName"] as? String ?? attributes["curatorName"] as? String ?? ""
+
+        let template = (attributes["artwork"] as? [String: Any])?["url"] as? String
+        self.artworkURL = template.flatMap {
+            URL(string: $0
+                .replacingOccurrences(of: "{w}", with: "300")
+                .replacingOccurrences(of: "{h}", with: "300")
+                .replacingOccurrences(of: "{f}", with: "jpg"))
+        }
+    }
+}
+
+struct HomeShelf: Identifiable {
+    let id = UUID()
+    let title: String
+    let items: [HomeItem]
+}
+
+/// Apple Music home content, requested through the paired Cider so it uses that account
+enum HomeFeed {
+    static func load(from device: Device) async -> [HomeShelf] {
+        let storefront = await resources(device, "/v1/me/storefront").first?["id"] as? String ?? "us"
+
+        var shelves: [HomeShelf] = []
+        func add(_ title: String, _ json: [[String: Any]]) {
+            let items = json.compactMap { HomeItem(json: $0) }
+            if !items.isEmpty {
+                shelves.append(HomeShelf(title: title, items: items))
+            }
+        }
+
+        add("Recently Played", await resources(device, "/v1/me/recent/played?limit=10"))
+        add("Your Station", await resources(device, "/v1/catalog/\(storefront)/stations?filter[identity]=personal"))
+        add("Radio", await resources(device, "/v1/catalog/\(storefront)/stations?filter[featured]=apple-music-live-radio"))
+        add("Heavy Rotation", await resources(device, "/v1/me/history/heavy-rotation?limit=10"))
+
+        // "Made for you" style rows, each with Apple's own heading
+        for recommendation in await resources(device, "/v1/me/recommendations?limit=10") {
+            let attributes = recommendation["attributes"] as? [String: Any]
+            let title = (attributes?["title"] as? [String: Any])?["stringForDisplay"] as? String
+            let contents = (recommendation["relationships"] as? [String: Any])?["contents"] as? [String: Any]
+
+            add(title ?? "For You", contents?["data"] as? [[String: Any]] ?? [])
+        }
+
+        return shelves
+    }
+
+    /// A failed request only hides its own row
+    private static func resources(_ device: Device, _ path: String) async -> [[String: Any]] {
+        (try? await device.runAppleMusicAPI(path: path)) as? [[String: Any]] ?? []
+    }
+}
