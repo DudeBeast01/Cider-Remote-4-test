@@ -67,10 +67,13 @@ struct HomeView: View {
         .refreshable {
             await refreshDevices()
         }
-        // Cancelled automatically when Home is no longer visible
+        // The loop stops when Home is no longer visible. Checks already running are
+        // left to finish, as a cancelled request would show the device as offline.
         .task {
             while !Task.isCancelled {
-                await refreshDevices()
+                for device in deviceManager.devices {
+                    Task { await deviceManager.checkDeviceActivity(device) }
+                }
                 try? await Task.sleep(for: .seconds(max(refreshInterval, 1)))
             }
         }
