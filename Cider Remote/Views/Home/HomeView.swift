@@ -15,6 +15,8 @@ struct HomeView: View {
 
     @State private var viewingDevice: Device? = nil
     @State private var isShowingGuide: Bool = false
+    /// Bumped by pull to refresh so the music rows reload too
+    @State private var feedReloadToken: Int = 0
 
     private var greeting: String {
         switch Calendar.current.component(.hour, from: Date()) {
@@ -60,7 +62,7 @@ struct HomeView: View {
                 }
 
                 // A new identity per device, so one PC's music never shows for another
-                HomeFeedView(device: homeDevice) {
+                HomeFeedView(device: homeDevice, reloadToken: feedReloadToken) {
                     viewingDevice = homeDevice
                 }
                 .id(homeDevice.id)
@@ -91,7 +93,7 @@ struct HomeView: View {
             ConnectionGuideView()
         }
         .refreshable {
-            await refreshDevices()
+            await refreshHome()
         }
         // The loop stops when Home is no longer visible. Checks already running are
         // left to finish, as a cancelled request would show the device as offline.
@@ -106,7 +108,8 @@ struct HomeView: View {
     }
 
     @MainActor
-    private func refreshDevices() async {
+    private func refreshHome() async {
+        feedReloadToken += 1
         for device in deviceManager.devices {
             await deviceManager.checkDeviceActivity(device)
         }

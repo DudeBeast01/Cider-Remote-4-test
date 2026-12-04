@@ -38,19 +38,29 @@ struct HomeShelf: Identifiable {
 /// Apple Music home content, requested through the paired Cider so it uses that account
 enum HomeFeed {
     static func load(from device: Device) async -> [HomeShelf] {
-        let storefront = await resources(device, "/v1/me/storefront").first?["id"] as? String ?? "us"
+        let storefront = await resources(device, "/v1/me/storefront?limit=1").first?["id"] as? String ?? "us"
 
         var shelves: [HomeShelf] = []
+        var shelfTitles: Set<String> = []
+
+        /// Adds a row once, without duplicate tiles and capped to a readable length
         func add(_ title: String, _ json: [[String: Any]]) {
+            guard !shelfTitles.contains(title) else { return }
+
+            var itemIDs: Set<String> = []
             let items = json.compactMap { HomeItem(json: $0) }
+                .filter { itemIDs.insert($0.id).inserted }
+                .prefix(10)
+
             if !items.isEmpty {
-                shelves.append(HomeShelf(title: title, items: items))
+                shelfTitles.insert(title)
+                shelves.append(HomeShelf(title: title, items: Array(items)))
             }
         }
 
         add("Recently Played", await resources(device, "/v1/me/recent/played?limit=10"))
-        add("Your Station", await resources(device, "/v1/catalog/\(storefront)/stations?filter[identity]=personal"))
-        add("Radio", await resources(device, "/v1/catalog/\(storefront)/stations?filter[featured]=apple-music-live-radio"))
+        add("Your Station", await resources(device, "/v1/catalog/\(storefront)/stations?filter[identity]=personal&limit=10"))
+        add("Radio", await resources(device, "/v1/catalog/\(storefront)/stations?filter[featured]=apple-music-live-radio&limit=10"))
         add("Heavy Rotation", await resources(device, "/v1/me/history/heavy-rotation?limit=10"))
 
         // "Made for you" style rows, each with Apple's own heading

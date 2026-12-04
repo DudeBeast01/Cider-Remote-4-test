@@ -3,6 +3,8 @@ import SwiftUI
 /// Rows of Apple Music content which play on the given Cider device
 struct HomeFeedView: View {
     @ObservedObject var device: Device
+    /// Bump this to reload the rows, e.g. from pull to refresh
+    var reloadToken: Int = 0
     /// Called once Cider has accepted the item
     let didPlay: () -> Void
 
@@ -10,10 +12,15 @@ struct HomeFeedView: View {
     @State private var isLoading: Bool = false
     @State private var playFailed: Bool = false
 
+    /// Reloads when the device comes online or the token changes
+    private var loadKey: String {
+        "\(device.isActive)-\(reloadToken)"
+    }
+
     var body: some View {
         Section {
             status
-                .task(id: device.isActive) {
+                .task(id: loadKey) {
                     await load()
                 }
                 .alert("Couldn't Play", isPresented: $playFailed) {
