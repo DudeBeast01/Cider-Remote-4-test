@@ -102,7 +102,7 @@ There is no App Store or TestFlight version. In the repository's **Actions** tab
 
 # Feedback
 
-[Open an issue](https://github.com/DudeBeast01/Cider-iOS/issues) on this repository. If Issues is turned off, enable it in the repository settings.
+[Open an issue](https://github.com/DudeBeast01/Squirkle-Connect/issues) on this repository. If Issues is turned off, enable it in the repository settings.
 
 # License and credits
 

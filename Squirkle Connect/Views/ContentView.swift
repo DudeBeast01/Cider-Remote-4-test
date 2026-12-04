@@ -108,7 +108,7 @@ struct UpdatePromptView: View {
     }
 
     var txt: some View {
-        Text("Welcome to Squirkle Connect Beta v4.0.0. Please remember to report bugs and issues within the TestFlight feedback feature or GitHub issues. Cheers, Lumaa")
+        Text("Welcome to Squirkle Connect Beta v4.0.0. Please remember to report bugs and issues through GitHub issues. Cheers, Lumaa")
             .font(.subheadline)
             .multilineTextAlignment(.leading)
             .padding(.horizontal)

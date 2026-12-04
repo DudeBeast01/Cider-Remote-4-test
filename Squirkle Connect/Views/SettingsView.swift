@@ -22,19 +22,11 @@ struct SettingsView: View {
             List {
                 Section(header: Text("Feedback")) {
                     Button {
-                        if let url = URL(string: "https://github.com/ciderapp/Cider-Remote/issues/new") {
+                        if let url = URL(string: "https://github.com/DudeBeast01/Squirkle-Connect/issues/new") {
                             openURL(url)
                         }
                     } label: {
                         Label("Report a Bug", systemImage: "ladybug.fill")
-                    }
-
-                    Button {
-                        if let url = URL(string: "https://apps.apple.com/app/id6670149407?action=write-review") {
-                            openURL(url)
-                        }
-                    } label: {
-                        Label("Review Squirkle Connect", systemImage: "star.fill")
                     }
                 }
 
@@ -103,10 +95,6 @@ struct SettingsView: View {
                         Text("© Cider Collective 2024-2026")
                             .font(.footnote)
                             .foregroundStyle(.secondary)
-                    }
-
-                    if let url = URL(string: "https://apple.co/4k6ISFv") {
-                        ShareLink("Share Squirkle Connect", item: url)
                     }
                 }
             }

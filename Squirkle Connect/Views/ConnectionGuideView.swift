@@ -55,7 +55,7 @@ struct ConnectionGuideView: View {
                         "Try adjusting the distance between your phone and the screen"
                     ])
                     
-                    Text("For further assistance, please visit our [Discord server](https://discord.gg/applemusic) or [GitHub issues](https://github.com/ciderapp/Cider-Remote/issues) page.")
+                    Text("For further assistance, please visit our [Discord server](https://discord.gg/applemusic) or [GitHub issues](https://github.com/DudeBeast01/Squirkle-Connect/issues) page.")
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                         .padding(.top)
