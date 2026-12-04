@@ -661,7 +661,7 @@ struct MusicPlayerView: View {
 
 //                AppDelegate.shared.scheduleAppRefresh()
                 if #available(iOS 18.0, *) {
-                    ControlCenter.shared.reloadControls(ofKind: "sh.cider.CiderRemote.PlayPauseControl")
+                    ControlCenter.shared.reloadControls(ofKind: "com.dudebeast01.squirkleconnect.PlayPauseControl")
                 }
             }
         }
@@ -1107,7 +1107,7 @@ struct MusicPlayerView: View {
             _ = try await sendRequest(endpoint: path, method: "POST")
             // Server confirmed the change, no need to update UI again
             if #available(iOS 18.0, *) {
-                ControlCenter.shared.reloadControls(ofKind: "sh.cider.CiderRemote.PlayPauseControl")
+                ControlCenter.shared.reloadControls(ofKind: "com.dudebeast01.squirkleconnect.PlayPauseControl")
             }
         } catch {
             // Revert the UI change if the server request failed
