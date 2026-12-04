@@ -1,22 +1,20 @@
 <p align="center">
-    <a href="https://cider.sh/remote">
-        <img src="./README_data/AppBanner.png" alt="Cider Remote Banner">
-    </a>
-    <a href="https://apps.apple.com/app/id6670149407">
-        <img src="https://apps.lumaa.fr/assets/images/en_app_store_black_badge.svg" alt="Cider Remote on the App Store" width=200 />
-    </a>
+    <img src="./README_data/AppBanner.png" alt="Squirkle Connect">
 </p>
-
-THIS IS A FORK MADE BY AI FOR PERSONAL USE
 
 # About Squirkle Connect
 
-Squirkle Connect is a native iOS app, built with [SwiftUI](https://developer.apple.com/swiftui/) and [Socket.io](https://socket.io/), that gives remote controls to [Cider](https://cider.sh/).
+Squirkle Connect is an iPhone and iPad remote for [Cider](https://cider.sh/), the Apple Music client for computers. Pair it once by scanning a QR code, then browse and control your music from your phone while it plays on your computer.
 
-Squirkle Connect is a fork of [Cider Remote](https://cider.sh/remote), for iPhone and iPad, with these features:
+It is a personal fork of [Cider Remote](https://github.com/ciderapp/Cider-Remote), made with AI assistance. It is not an official Cider or Apple app.
 
-> [!NOTE]
-> Squirkle Connect 4.0.0 should work with previous version of Cider 
+## What this fork adds
+
+- A Home screen with your devices and rows of Apple Music content (recently played, stations, recommendations) that play through desktop Cider. This is new and still being tested.
+- A fix for lyrics not changing with the song
+- New Squirkle Connect name and logo
+
+## Features
 
 - Seamless communications between Squirkle Connect and [Cider](https://cider.sh/)
 - Live Activity with the playing track and quick actions ([ActivityKit](https://developer.apple.com/documentation/ActivityKit), iOS 16.1+)
@@ -27,16 +25,6 @@ Squirkle Connect is a fork of [Cider Remote](https://cider.sh/remote), for iPhon
 - Siri Shortcuts actions ([App Intents](https://developer.apple.com/documentation/appintents), iOS 16+)
 - Control Center actions ([WidgetKit](https://developer.apple.com/documentation/widgetkit/creating-controls-to-perform-actions-across-the-system#Add-a-control-toggle-to-your-app), iOS 18+)
 - Liquid Glass design (iOS 26+)
-
-# Feedback
-
-To make a feedback about Squirkle Connect, you can do the following:
-
-- You can [write a review](https://apps.apple.com/app/id6670149407?action=write-review) on the App Store.
-- You can send a feedback on TestFlight with an attached screenshot or not. It is recommended to also share your email address with your TestFlight feedback, but not required.
-- Send a message in [#cider-chat](https://discord.com/channels/843954443845238864/1254248941780729898) on the [Cider Discord](https://discord.gg/applemusic) server
-- You can [create an issue](https://github.com/ciderapp/Cider-Remote/issues/new) on GitHub.
-- If the beta app crashes, TestFlight will recommend you to send a feedback with the crash info.
 
 # Connection Guide
 
@@ -108,19 +96,14 @@ If you need to control Cider from a different network or while away from home, y
 
 By following these steps, you should be able to set up and use Squirkle Connect without any issues, whether on LAN or WAN.
 
-# Beta of Squirkle Connect
+# Installing
 
-> [!IMPORTANT]
-> Squirkle Connect's beta allows users to test new features before they release on the App Store, which might use capabilities that will be available in iOS Beta versions, be careful though, bugs may occur more often in beta than in the [App Store](https://apps.apple.com/app/id6670149407) version. Make sure to report bugs and issues through [a feedback](#feedback).
+There is no App Store or TestFlight version. In the repository's **Actions** tab, open a successful **Build iOS App** run, download the unsigned IPA, and sideload it.
 
-Join the [TestFlight beta](https://testflight.apple.com/join/qTeV2T2w) here.
+# Feedback
 
-# License & Copyright
+[Open an issue](https://github.com/DudeBeast01/Cider-iOS/issues) on this repository. If Issues is turned off, enable it in the repository settings.
 
-This project is licensed under the Attribution-NonCommercial-ShareAlike 4.0 International (CC BY-NC-SA 4.0) license. See the [LICENSE](./LICENSE) file for details.
+# License and credits
 
-© Cider Collective 2024-2026
-
-# Android
-
-Cider Remote is also available on Android: [`ciderapp/Cider-Remote-RN`](https://github.com/ciderapp/Cider-Remote-RN). There should also be a separate Cider client on Android coming soon.
+Based on [Cider Remote](https://github.com/ciderapp/Cider-Remote), © Cider Collective 2024-2026, and changed as described above. Licensed under CC BY-NC-SA 4.0; see [LICENSE](./LICENSE).
