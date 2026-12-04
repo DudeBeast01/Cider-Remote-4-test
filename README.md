@@ -1,3 +1,6 @@
+> [!WARNING]
+> This app has been vibe coded using AI: Claude by Anthropic, and models from OpenCode. Expect bugs, and use it at your own risk.
+
 <p align="center">
     <img src="./README_data/AppBanner.png" alt="Squirkle Connect">
 </p>
