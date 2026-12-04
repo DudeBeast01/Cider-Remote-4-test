@@ -29,15 +29,6 @@ struct DevicesView: View {
 
     var body: some View {
         List {
-            // Streaming on this device is separate from the Cider remote below
-            Section {
-                NavigationLink {
-                    PhoneStreamingView()
-                } label: {
-                    Label("Stream on this \(UIDevice.current.localizedModel)", systemImage: "play.circle.fill")
-                }
-            }
-
             if devices.count > 0 {
                 ForEach(devices) { device in
                     Button {

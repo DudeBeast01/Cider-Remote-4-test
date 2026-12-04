@@ -24,7 +24,7 @@ struct ContentView: View {
     var body: some View {
         ZStack {
             NavigationStack {
-                DevicesView()
+                HomeView()
                     .toolbar {
                         ToolbarItem(placement: .navigationBarLeading) {
                             Button {
