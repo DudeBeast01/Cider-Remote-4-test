@@ -714,7 +714,7 @@ struct MusicPlayerView: View {
     private func alwaysOn(_ bool: Bool) {
 #if !WIDGET
         UIApplication.shared.isIdleTimerDisabled = bool
-        print("always-\(bool ? "on" : "off")")
+        debugLog("always-\(bool ? "on" : "off")")
 #endif
     }
 
@@ -734,7 +734,7 @@ struct MusicPlayerView: View {
     // MARK: - Model
 
     func startListening() {
-        print("Attempting to connect to socket")
+        debugLog("Attempting to connect to socket")
 		let socketURL = device.connectionMethod == .tunnel ? "https://\(device.host)" : "http://\(device.host):10767"
         manager = SocketManager(socketURL: URL(string: socketURL)!, config: [.log(false), .compress])
         socket = manager?.defaultSocket
@@ -745,7 +745,7 @@ struct MusicPlayerView: View {
 
     private func setupSocketEventHandlers() {
         socket?.on(clientEvent: .connect) { data, ack in
-            print("Socket connected")
+            debugLog("Socket connected")
 
             Task {
                 await self.getCurrentTrack()
@@ -760,7 +760,7 @@ struct MusicPlayerView: View {
 
         socket?.on("API:Playback") { data, ack in
             guard let playbackData = data[0] as? [String: Any], let type = playbackData["type"] as? String else {
-                print("Invalid playback data received")
+                debugLog("Invalid playback data received")
                 return
             }
 
@@ -788,14 +788,14 @@ struct MusicPlayerView: View {
                             }
                         }
                     default:
-                        print("Unhandled event type: \(type)")
+                        debugLog("Unhandled event type: \(type)")
                 }
             }
         }
     }
 
     func stopListening() {
-        print("Disconnecting socket")
+        debugLog("Disconnecting socket")
         socket?.disconnect()
     }
 
@@ -822,15 +822,15 @@ struct MusicPlayerView: View {
 
     private func reconnectSocketIfNeeded() {
         if socket?.status != .connected {
-            print("Socket not connected, reconnecting...")
+            debugLog("Socket not connected, reconnecting...")
             socket?.connect()
         }
     }
 
     func fetchQueueItems() async {
-        guard let currentTrack else { print("[QUEUE] Need currentTrack to get current queue"); return }
+        guard let currentTrack else { debugLog("[QUEUE] Need currentTrack to get current queue"); return }
 
-        print("Fetching current queue")
+        debugLog("Fetching current queue")
         do {
 			let path: String = device.useV2 ? "queue" : "playback/queue"
             let data = try await sendRequest(endpoint: path)
@@ -861,7 +861,7 @@ struct MusicPlayerView: View {
             if let relation: [String: Any] = data[0]["relationships"] as? [String: Any], let album: [String: Any] = relation["albums"] as? [String: Any], let subdata: [[String: Any]] = album["data"] as? [[String: Any]], let attributes = subdata[0]["attributes"] as? [String: Any] {
 
                 if let audioTraits: [String] = attributes["audioTraits"] as? [String] {
-                    print(audioTraits)
+                    debugLog(audioTraits)
                     self.audioFormat = Track.AudioType.find(audioTraits)
                 }
 
@@ -878,7 +878,7 @@ struct MusicPlayerView: View {
     }
 
     func getCurrentTrack() async {
-        print("Fetching current track")
+        debugLog("Fetching current track")
         do {
             let data = try await sendRequest(endpoint: "playback/now-playing", method: "GET")
 			if let info = data as? [String: Any], device.useV2 {
@@ -902,7 +902,7 @@ struct MusicPlayerView: View {
                 return storefrontId
             }
         } catch {
-            print("Error fetching storefront: \(error)")
+            debugLog("Error fetching storefront: \(error)")
             handleError(error)
         }
 
@@ -924,14 +924,14 @@ struct MusicPlayerView: View {
     }
 
     private func setPlaybackStatus(_ info: [String: Any]) {
-        print("Setting playback status: \(info)")
+        debugLog("Setting playback status: \(info)")
         if let state = info["state"] as? String {
             self.isPlaying = (state == "playing")
         }
     }
 
     private func setAdaptiveData(_ info: [String: Any]) {
-        print("Setting adaptive data: \(info)")
+        debugLog("Setting adaptive data: \(info)")
         DispatchQueue.main.async {
             if let isLiked = info["inFavorites"] as? Int, isLiked == 1 {
                 self.isLiked = true
@@ -955,7 +955,7 @@ struct MusicPlayerView: View {
     }
 
     private func updateTrackInfo(_ info: [String: Any], alt: Bool = false) {
-        print("Updating track info: \(info)")
+        debugLog("Updating track info: \(info)")
 
         // Extract ID from playParams
         var id: String?
@@ -1006,8 +1006,8 @@ struct MusicPlayerView: View {
 
         self.isPlaying = false
 
-        print("Updated currentTrack: \(String(describing: self.currentTrack))")
-        print("isPlaying: \(self.isPlaying)")
+        debugLog("Updated currentTrack: \(String(describing: self.currentTrack))")
+        debugLog("isPlaying: \(self.isPlaying)")
     }
 
     private func resetAVPlayer() async {
@@ -1033,7 +1033,7 @@ struct MusicPlayerView: View {
     }
 
     private func updateQueue(newTrack: Track) async {
-        print("[QUEUE] smart update")
+        debugLog("[QUEUE] smart update")
         if newTrack.id == queueItems.first?.id { // if newTrack is the next playing song in the queue
             queueItems = Array(queueItems.dropFirst())
         } else {
@@ -1091,21 +1091,21 @@ struct MusicPlayerView: View {
             let (data, _) = try await URLSession.shared.data(from: url)
             return data
         } catch {
-            print("Error loading image: \(error)")
+            debugLog("Error loading image: \(error)")
         }
 
         return Data()
     }
 
     func getCurrentVolume() async {
-        print("Fetching current volume")
+        debugLog("Fetching current volume")
         do {
 			let path: String = device.useV2 ? "audio/volume" : "playback/volume"
             let data = try await sendRequest(endpoint: path, method: "GET")
             if let jsonDict = data as? [String: Any],
                let volume = jsonDict["volume"] as? Double {
                 self.volume = volume
-                print("Current volume: \(volume)")
+                debugLog("Current volume: \(volume)")
             } else {
                 throw NetworkError.decodingError
             }
@@ -1115,7 +1115,7 @@ struct MusicPlayerView: View {
     }
 
     func nextTrack() async {
-        print("Skipping to next track")
+        debugLog("Skipping to next track")
         do {
             _ = try await sendRequest(endpoint: "playback/next", method: "POST")
             await getCurrentTrack() // Refresh track info after skipping
@@ -1125,7 +1125,7 @@ struct MusicPlayerView: View {
     }
 
     func previousTrack() async {
-        print("Going to previous track")
+        debugLog("Going to previous track")
         do {
             _ = try await sendRequest(endpoint: "playback/previous", method: "POST")
             await getCurrentTrack() // Refresh track info after going to previous track
@@ -1135,7 +1135,7 @@ struct MusicPlayerView: View {
     }
 
     func seekToTime() async {
-        print("Seeking to time: \(currentTime)")
+        debugLog("Seeking to time: \(currentTime)")
         do {
             _ = try await sendRequest(endpoint: "playback/seek", method: "POST", body: ["position": currentTime])
         } catch {
@@ -1187,7 +1187,7 @@ struct MusicPlayerView: View {
     }
 
     func togglePlayPause() async {
-        print("Toggling play/pause")
+        debugLog("Toggling play/pause")
         withAnimation {
             isPlaying.toggle() // Immediately update UI
         }
@@ -1229,7 +1229,7 @@ struct MusicPlayerView: View {
     }
 
     func cycleRepeat() async {
-        print("Cycling through repeat")
+        debugLog("Cycling through repeat")
         let lastRepeat: RepeatMode = self.repeatMode
         withAnimation {
 			self.repeatMode = self.repeatMode.next
@@ -1244,7 +1244,7 @@ struct MusicPlayerView: View {
     }
 
     func cycleShuffle() async {
-        print("Cycling through shuffle")
+        debugLog("Cycling through shuffle")
         let lastShuffle: ShuffleMode = self.shuffleMode
         withAnimation {
 			self.shuffleMode = self.shuffleMode.next
@@ -1259,7 +1259,7 @@ struct MusicPlayerView: View {
     }
 
     func toggleAutoplay() async {
-        print("Toggling autoplay")
+        debugLog("Toggling autoplay")
         withAnimation {
             self.isAutoPlaying.toggle() // Immediately update UI
         }
@@ -1274,7 +1274,7 @@ struct MusicPlayerView: View {
 
     func toggleLike() async {
         let newRating = isLiked ? 0 : 1
-        print("Toggling like status to: \(newRating)")
+        debugLog("Toggling like status to: \(newRating)")
         do {
 			let path: String = device.useV2 ? "library/now-playing/rating" : "playback/set-rating"
             _ = try await sendRequest(endpoint: path, method: "POST", body: ["rating": newRating])
@@ -1293,7 +1293,7 @@ struct MusicPlayerView: View {
 
     func toggleAddToLibrary() async {
         if !isInLibrary {
-            print("Adding to library")
+            debugLog("Adding to library")
             do {
 				let path: String = device.useV2 ? "library/now-playing/add" : "playback/add-to-library"
                 _ = try await sendRequest(endpoint: path, method: "POST")
@@ -1312,7 +1312,7 @@ struct MusicPlayerView: View {
     }
 
     private func adjustVolume(to volume: Double) async {
-        print("Adjusting volume to: \(volume)")
+        debugLog("Adjusting volume to: \(volume)")
         do {
 			let path: String = device.useV2 ? "audio/volume" : "playback/volume"
 			let method: String = device.useV2 ? "PATCH" : "POST"
@@ -1321,7 +1321,7 @@ struct MusicPlayerView: View {
             if let jsonDict = data as? [String: Any],
                let newVolume = jsonDict["volume"] as? Double {
                 self.volume = newVolume
-                print("Volume adjusted to: \(newVolume)")
+                debugLog("Volume adjusted to: \(newVolume)")
             } else {
                 throw NetworkError.decodingError
             }
@@ -1331,20 +1331,20 @@ struct MusicPlayerView: View {
     }
 
     func searchSong(query: String) async -> [Track] {
-        print("Searching for: \(query)")
+        debugLog("Searching for: \(query)")
         do {
 			let data = try await sendRequest(endpoint: "amapi/run-v3", method: "POST", body: ["path": "/v1/catalog/us/search?term=\(query)&types=songs"], version: "v1")
 
             if let jsonDict = data as? [String: Any], let data = jsonDict["data"] as? [String: Any], let _results = data["results"] as? [String: Any] {
                 guard let songs = _results["songs"] as? [String: Any], let results = songs["data"] as? [[String: Any]] else {
-                    print("Couldn't decrypt stuff")
+                    debugLog("Couldn't decrypt stuff")
                     return []
                 }
 
                 var searchResults: [Track] = []
                 for result in results {
                     guard let attributes = result["attributes"] as? [String: Any], let artwork = attributes["artwork"] as? [String: Any] else {
-                        print("Oopsy, couldn't add search result")
+                        debugLog("Oopsy, couldn't add search result")
                         return []
                     }
 
@@ -1364,7 +1364,7 @@ struct MusicPlayerView: View {
                         )
                 }
 
-                print("[searchSong] RETURNING \(searchResults.count) results")
+                debugLog("[searchSong] RETURNING \(searchResults.count) results")
                 return searchResults
             } else {
                 throw NetworkError.decodingError
@@ -1377,7 +1377,7 @@ struct MusicPlayerView: View {
     }
 
     func playHref(href: String) async {
-        print("Playing song using HREF")
+        debugLog("Playing song using HREF")
 
         do {
 			let path: String = device.useV2 ? "playback/play-href" : "playback/play-item-href"
@@ -1389,7 +1389,7 @@ struct MusicPlayerView: View {
 
     func playTrackHref(_ track: Track) async {
         guard let href = track.songHref else { fatalError("No HREF in this Track") }
-        print("Playing TRACK song using HREF")
+        debugLog("Playing TRACK song using HREF")
 
         do {
 			let path: String = device.useV2 ? "playback/play-href" : "playback/play-item-href"
@@ -1400,7 +1400,7 @@ struct MusicPlayerView: View {
     }
 
     private func seekToTime(to newTime: Double) async {
-        print("Seeking to time: \(newTime)")
+        debugLog("Seeking to time: \(newTime)")
         do {
             _ = try await sendRequest(endpoint: "playback/seek", method: "POST", body: ["position": newTime])
         } catch {
@@ -1422,7 +1422,7 @@ struct MusicPlayerView: View {
                 return image
             }
         } catch {
-            print("Error loading image: \(error)")
+            debugLog("Error loading image: \(error)")
         }
         return nil
     }
@@ -1442,7 +1442,7 @@ struct MusicPlayerView: View {
             throw NetworkError.invalidURL
         }
 
-        print("Sending request to: \(url.absoluteString)")
+        debugLog("Sending request to: \(url.absoluteString)")
 
         var request = URLRequest(url: url)
         request.httpMethod = method
@@ -1451,17 +1451,17 @@ struct MusicPlayerView: View {
         if let body = body {
             request.httpBody = try? JSONSerialization.data(withJSONObject: body)
             request.addValue("application/json", forHTTPHeaderField: "Content-Type")
-            print("Request body: \(body)")
+            debugLog("Request body: \(body)")
         }
 
         let (data, response) = try await URLSession.shared.data(for: request)
-        //        print("Response raw: \(String(data: data, encoding: .utf8) ?? "[No data]")")
+        //        debugLog("Response raw: \(String(data: data, encoding: .utf8) ?? "[No data]")")
 
         guard let httpResponse = response as? HTTPURLResponse else {
             throw NetworkError.invalidResponse
         }
 
-        print("Response status code: \(httpResponse.statusCode)")
+        debugLog("Response status code: \(httpResponse.statusCode)")
 
         guard (200...299).contains(httpResponse.statusCode) else {
             throw NetworkError.serverError("Server responded with status code \(httpResponse.statusCode)")
@@ -1471,14 +1471,14 @@ struct MusicPlayerView: View {
 			let json = try JSONSerialization.jsonObject(with: data, options: [])
 			if self.device.useV2 {
 				let jsonData = (json as! [String: Any])["data"]!
-				print(jsonData)
+				debugLog(jsonData)
 				return jsonData
 			} else {
-//                print("Received data: \(json)")
+//                debugLog("Received data: \(json)")
 				return json
 			}
 		} catch {
-			print(error)
+			debugLog(error)
 			throw NetworkError.decodingError
 		}
     }
@@ -1498,7 +1498,7 @@ struct MusicPlayerView: View {
         } else {
             errorMessage = error.localizedDescription
         }
-        print("Error: \(errorMessage ?? "Unknown error")")
+        debugLog("Error: \(errorMessage ?? "Unknown error")")
     }
 
     private enum RepeatMode: String {

@@ -37,6 +37,7 @@ struct HomeShelf: Identifiable {
 
 /// Apple Music home content, requested through the paired Cider so it uses that account
 enum HomeFeed {
+    @MainActor
     static func load(from device: Device) async -> (shelves: [HomeShelf], failure: String?) {
         var failure: String? = nil
 
@@ -74,13 +75,20 @@ enum HomeFeed {
             }
         }
 
-        add("Recently Played", await resources("/v1/me/recent/played?limit=10"))
-        add("Your Station", await resources("/v1/catalog/\(storefront)/stations?filter[identity]=personal&limit=10"))
-        add("Radio", await resources("/v1/catalog/\(storefront)/stations?filter[featured]=apple-music-live-radio&limit=10"))
-        add("Heavy Rotation", await resources("/v1/me/history/heavy-rotation?limit=10"))
+        // Ask for every row at once, then add them in a fixed order
+        async let recent = resources("/v1/me/recent/played?limit=10")
+        async let station = resources("/v1/catalog/\(storefront)/stations?filter[identity]=personal&limit=10")
+        async let radio = resources("/v1/catalog/\(storefront)/stations?filter[featured]=apple-music-live-radio&limit=10")
+        async let rotation = resources("/v1/me/history/heavy-rotation?limit=10")
+        async let recommendations = resources("/v1/me/recommendations?limit=10")
+
+        add("Recently Played", await recent)
+        add("Your Station", await station)
+        add("Radio", await radio)
+        add("Heavy Rotation", await rotation)
 
         // "Made for you" style rows, each with Apple's own heading
-        for recommendation in await resources("/v1/me/recommendations?limit=10") {
+        for recommendation in await recommendations {
             let attributes = recommendation["attributes"] as? [String: Any]
             let title = (attributes?["title"] as? [String: Any])?["stringForDisplay"] as? String
             let contents = (recommendation["relationships"] as? [String: Any])?["contents"] as? [String: Any]

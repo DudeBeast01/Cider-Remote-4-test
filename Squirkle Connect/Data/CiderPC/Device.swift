@@ -144,7 +144,7 @@ extension Device {
     func runAppleMusicAPI(path: String, returnContent: Bool = true) async throws -> Any {
         do {
 			let data = try await sendRequest(endpoint: "amapi/run-v3", method: "POST", body: ["path": path], version: "v1")
-			print(data)
+			debugLog(data)
             if let jsonDict = data as? [String: Any], let data = jsonDict["data"] as? [String: Any] {
                 guard returnContent else { return jsonDict }
 
@@ -159,7 +159,7 @@ extension Device {
 
             return data
         } catch {
-            print("Error running Apple Music API: \(error)")
+            debugLog("Error running Apple Music API: \(error)")
             throw NetworkError.invalidResponse
         }
     }
@@ -175,7 +175,7 @@ extension Device {
 
 		url.append(queryItems: queries)
 
-        print("Sending request to: \(url.absoluteString)")
+        debugLog("Sending request to: \(url.absoluteString)")
 
         var request = URLRequest(url: url)
         request.httpMethod = method
@@ -185,17 +185,17 @@ extension Device {
         if let body = body {
             request.httpBody = try? JSONSerialization.data(withJSONObject: body)
             request.addValue("application/json", forHTTPHeaderField: "Content-Type")
-            print("Request body: \(body)")
+            debugLog("Request body: \(body)")
         }
 
         let (data, response) = try await URLSession.shared.data(for: request)
-		print("Response raw: \(String(data: data, encoding: .utf8) ?? "[No data]")")
+		debugLog("Response raw: \(String(data: data, encoding: .utf8) ?? "[No data]")")
 
         guard let httpResponse = response as? HTTPURLResponse else {
             throw NetworkError.invalidResponse
         }
 
-        print("Response status code: \(httpResponse.statusCode)")
+        debugLog("Response status code: \(httpResponse.statusCode)")
 
         guard (200...299).contains(httpResponse.statusCode) else {
             throw NetworkError.serverError("Server responded with status code \(httpResponse.statusCode)")
@@ -207,17 +207,17 @@ extension Device {
 				// A v2 reply usually wraps its payload in "data", but some
 				// endpoints reply with the bare object. Never force-unwrap.
 				if let jsonDict = json as? [String: Any], let jsonData = jsonDict["data"] {
-					print(jsonData)
+					debugLog(jsonData)
 					return jsonData
 				}
 
 				return json
 			} else {
-//                print("Received data: \(json)")
+//                debugLog("Received data: \(json)")
 				return json
 			}
         } catch {
-            print(error)
+            debugLog(error)
             throw NetworkError.decodingError
         }
     }
@@ -247,4 +247,11 @@ extension Device {
 		let data: Data = try JSONSerialization.data(withJSONObject: res)
 		return try JSONDecoder().decode(APIResponse<ResponseData, MetaData>.self, from: data)
 	}
+}
+
+/// Prints in debug builds only. Printing whole replies is slow enough to cause stutter.
+func debugLog(_ item: @autoclosure () -> Any) {
+#if DEBUG
+    print(item())
+#endif
 }

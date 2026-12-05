@@ -20,6 +20,7 @@ struct HomeView: View {
     /// Bumped by pull to refresh so the music rows reload too
     @State private var feedReloadToken: Int = 0
     @State private var selectedTab: HomeTab = .home
+    @StateObject private var miniPlayer = MiniPlayerModel()
 
     enum HomeTab: String, Hashable {
         case library
@@ -83,12 +84,27 @@ struct HomeView: View {
                 }
             }
         }
+        .tabBarMinimizeBehavior(.onScrollDown)
+        .tabViewBottomAccessory {
+            MiniPlayerView(device: device, model: miniPlayer) {
+                viewingDevice = device
+            }
+        }
+        .task(id: device.id) {
+            while !Task.isCancelled {
+                // The full player does its own updating while it is open
+                if viewingDevice == nil {
+                    await miniPlayer.refresh(device)
+                }
+                // Check again quickly until the device has answered
+                try? await Task.sleep(for: .seconds(device.isActive ? 4 : 1))
+            }
+        }
         .tint(.blue)
         .sensoryFeedback(.selection, trigger: selectedTab)
     }
 
-    /// Every tab owns its navigation stack so pushed screens keep the tab bar,
-    /// and the mini player stays docked above it on every depth.
+    /// Every tab owns its navigation stack so pushed screens keep the tab bar.
     @ViewBuilder
     private func tabStack<Content: View>(_ device: Device, title: String, @ViewBuilder content: () -> Content) -> some View {
         NavigationStack {
@@ -110,11 +126,6 @@ struct HomeView: View {
                         }
                     }
                 }
-        }
-        .safeAreaInset(edge: .bottom) {
-            MiniPlayerView(device: device) {
-                viewingDevice = device
-            }
         }
     }
 

@@ -18,8 +18,11 @@ struct AnimatedMeshGradientView: View {
             points: points,
             colors: colors
         )
-        .onAppear {
-            animate()
+        .task {
+            while !Task.isCancelled {
+                animate()
+                try? await Task.sleep(for: .seconds(6))
+            }
         }
     }
     
@@ -104,9 +107,6 @@ struct AnimatedMeshGradientView: View {
         let newPoints = randomPoints()
         withAnimation(.easeInOut(duration: 8)) {
             points = newPoints
-        }
-        DispatchQueue.main.asyncAfter(deadline: .now() + 6) {
-            animate()
         }
     }
 }
