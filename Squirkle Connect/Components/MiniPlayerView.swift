@@ -13,51 +13,64 @@ struct MiniPlayerView: View {
     var body: some View {
         Group {
             if let track, device.isActive {
-                HStack(spacing: 12) {
-                    AsyncImage(url: track.artworkURL) { image in
-                        image
-                            .resizable()
-                            .scaledToFill()
-                    } placeholder: {
-                        Color.secondary.opacity(0.2)
-                    }
-                    .frame(width: 40, height: 40)
-                    .clipShape(RoundedRectangle(cornerRadius: 8))
+                VStack(spacing: 6) {
+                    HStack(spacing: 12) {
+                        AsyncImage(url: track.artworkURL) { image in
+                            image
+                                .resizable()
+                                .scaledToFill()
+                        } placeholder: {
+                            Color.secondary.opacity(0.2)
+                        }
+                        .frame(width: 40, height: 40)
+                        .clipShape(RoundedRectangle(cornerRadius: 8))
 
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(track.title)
-                            .font(.subheadline)
-                            .lineLimit(1)
-                        Text(track.artist)
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                            .lineLimit(1)
-                    }
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(track.title)
+                                .font(.subheadline)
+                                .lineLimit(1)
+                            Text(track.artist)
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                                .lineLimit(1)
+                        }
 
-                    Spacer()
+                        Spacer()
 
-                    Button {
-                        Task { await togglePlay() }
-                    } label: {
-                        Image(systemName: isPlaying ? "pause.fill" : "play.fill")
-                            .font(.system(size: 18))
-                            .frame(width: 34, height: 34)
-                    }
-                    .buttonStyle(.plain)
-                    .disabled(isBusy)
+                        Button {
+                            Task { await togglePlay() }
+                        } label: {
+                            Image(systemName: isPlaying ? "pause.fill" : "play.fill")
+                                .font(.system(size: 18))
+                                .frame(width: 34, height: 34)
+                        }
+                        .buttonStyle(.plain)
+                        .disabled(isBusy)
 
-                    Button {
-                        Task { await next() }
-                    } label: {
-                        Image(systemName: "forward.fill")
-                            .font(.system(size: 16))
-                            .frame(width: 34, height: 34)
+                        Button {
+                            Task { await next() }
+                        } label: {
+                            Image(systemName: "forward.fill")
+                                .font(.system(size: 16))
+                                .frame(width: 34, height: 34)
+                        }
+                        .buttonStyle(.plain)
+                        .disabled(isBusy)
                     }
-                    .buttonStyle(.plain)
-                    .disabled(isBusy)
+                    .padding(.horizontal, 16)
+                    .padding(.top, 8)
+
+                    if track.duration > 0 {
+                        ProgressView(value: min(max(track.position / track.duration, 0), 1))
+                            .progressViewStyle(.linear)
+                            .tint(Color.cider)
+                            .padding(.horizontal, 16)
+                            .padding(.bottom, 6)
+                    } else {
+                        Spacer()
+                            .frame(height: 4)
+                    }
                 }
-                .padding(.horizontal, 16)
-                .padding(.vertical, 8)
                 .contentShape(Rectangle())
                 .onTapGesture(perform: onOpen)
             }
@@ -136,6 +149,8 @@ struct MiniTrack: Equatable {
     let title: String
     let artist: String
     let artworkURL: URL?
+    let position: Double
+    let duration: Double
 
     init?(info: [String: Any]) {
         guard let title = info["name"] as? String, !title.isEmpty else { return nil }
@@ -144,6 +159,8 @@ struct MiniTrack: Equatable {
         self.id = playParams?["id"] as? String ?? title
         self.title = title
         self.artist = info["artistName"] as? String ?? ""
+        self.position = info["currentPlaybackTime"] as? Double ?? 0
+        self.duration = (info["durationInMillis"] as? Double ?? 0) / 1000
 
         if let artwork = info["artwork"] as? [String: Any],
            let url = artwork["url"] as? String {
