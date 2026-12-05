@@ -74,9 +74,6 @@ struct HomeFeedView: View {
                         .foregroundStyle(.secondary)
                 }
             }
-        } else {
-            Text("Tap anything below to play it in Cider.")
-                .foregroundStyle(.secondary)
         }
     }
 

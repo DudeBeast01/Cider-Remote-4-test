@@ -11,6 +11,7 @@ struct BrowserView: View {
 
     @State private var isLoading: Bool = true
     @State private var isLoadingMore: Bool = false
+    @State private var canLoadMore: Bool = true
     @State private var offset: Int = 10
 
     @State private var elms: [LibraryElement] = []
@@ -87,35 +88,20 @@ struct BrowserView: View {
 
                     }
                     .buttonStyle(PlainButtonStyle())
+                    .onAppear {
+                        // Reached the end of the loaded rows: fetch the next page
+                        if elm.id == self.elms.last?.id {
+                            Task { await self.loadMore() }
+                        }
+                    }
                 }
             }
 
-            Button {
-                self.isLoadingMore = true
-
-                Task {
-                    defer { self.isLoadingMore = false }
-                    self.elms.append(contentsOf: await self.getLibrary(offset: offset))
-                    offset += 10
-                }
-            } label: {
-                if #available(iOS 26.0, *) {
-                    Text("Load 10 more")
-                        .padding(.vertical, 10.0)
-                        .padding(.horizontal, 25.0)
-                        .glassEffect(.regular.interactive())
-                } else {
-                    Text("Load 10 more")
-                        .foregroundStyle(Color.cider)
-                        .padding(.vertical, 10.0)
-                        .padding(.horizontal, 25.0)
-                        .background(Material.ultraThin)
-                        .clipShape(RoundedRectangle(cornerRadius: 7.0))
-                }
+            if self.isLoadingMore {
+                ProgressView()
+                    .progressViewStyle(.circular)
+                    .padding(.vertical, 15.0)
             }
-            .disabled(self.isLoadingMore)
-            .padding(.top, 15.0)
-            .padding(.bottom, 5.0)
         }
         .navigationDestination(for: LibraryElement.self) { elm in
             ZStack {
@@ -126,6 +112,10 @@ struct BrowserView: View {
                         LibraryPlaylistView(p)
                     case .tab(let t):
                         BrowserTabView(t)
+                    case .artist(let a):
+                        LibraryArtistView(a)
+                    case .song(_):
+                        EmptyView()
                 }
             }
             .environmentObject(device)
@@ -171,6 +161,21 @@ struct BrowserView: View {
 }
 
 extension BrowserView {
+    @MainActor
+    func loadMore() async {
+        guard !self.isLoadingMore, self.canLoadMore else { return }
+
+        self.isLoadingMore = true
+        let more = await self.getLibrary(offset: self.offset)
+        if more.isEmpty {
+            self.canLoadMore = false
+        } else {
+            self.elms.append(contentsOf: more)
+            self.offset += 10
+        }
+        self.isLoadingMore = false
+    }
+
     func getLibrary(offset: Int = 0) async -> [LibraryElement] {
         do {
             let data = try await device.runAppleMusicAPI(path: "/v1/me/library/recently-added?offset=\(offset)")

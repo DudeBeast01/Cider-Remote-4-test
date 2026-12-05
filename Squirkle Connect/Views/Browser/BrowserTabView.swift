@@ -12,6 +12,7 @@ struct BrowserTabView: View {
 
     @State private var isLoading: Bool = true
     @State private var isLoadingMore: Bool = false
+    @State private var canLoadMore: Bool = true
 
     private let columns = UserDevice.shared.isPad ? [
         GridItem(.flexible()),
@@ -46,62 +47,147 @@ struct BrowserTabView: View {
 
     var library: some View {
         ScrollView(.vertical) {
-            LazyVGrid(columns: columns, alignment: .center) {
-                ForEach(self.elms) { elm in
-                    NavigationLink(value: elm) {
-                        switch elm {
-                            case .album(let a):
-                                LibraryRow(from: a)
-                            case .playlist(let p):
-                                LibraryRow(from: p)
-                            default:
-                                EmptyView()
-                        }
-
-                    }
-                    .buttonStyle(PlainButtonStyle())
-                }
+            switch tab {
+                case .albums, .playlists:
+                    grid
+                case .songs:
+                    songs
+                case .artists:
+                    artists
             }
 
-            Button {
-                self.isLoadingMore = true
-
-                Task {
-                    defer { self.isLoadingMore = false }
-                    self.elms.append(contentsOf: await self.getLibrary(offset: offset))
-                    offset += 10
-                }
-            } label: {
-                if #available(iOS 26.0, *) {
-                    Text("Load 10 more")
-                        .padding(.vertical, 10.0)
-                        .padding(.horizontal, 25.0)
-                        .glassEffect(.regular.interactive())
-                } else {
-                    Text("Load 10 more")
-                        .foregroundStyle(Color.cider)
-                        .padding(.vertical, 10.0)
-                        .padding(.horizontal, 25.0)
-                        .background(Material.ultraThin)
-                        .clipShape(RoundedRectangle(cornerRadius: 7.0))
-                }
+            if self.isLoadingMore {
+                ProgressView()
+                    .progressViewStyle(.circular)
+                    .padding(.vertical, 15.0)
             }
-            .disabled(self.isLoadingMore)
-            .padding(.top, 15.0)
-            .padding(.bottom, 5.0)
         }
         .navigationTitle(Text(tab.localized))
         .navigationBarTitleDisplayMode(.large)
     }
+
+    private var grid: some View {
+        LazyVGrid(columns: columns, alignment: .center) {
+            ForEach(self.elms) { elm in
+                NavigationLink(value: elm) {
+                    switch elm {
+                        case .album(let a):
+                            LibraryRow(from: a)
+                        case .playlist(let p):
+                            LibraryRow(from: p)
+                        default:
+                            EmptyView()
+                    }
+
+                }
+                .buttonStyle(PlainButtonStyle())
+                .onAppear {
+                    loadMoreIfNeeded(elm)
+                }
+            }
+        }
+    }
+
+    private var songs: some View {
+        LazyVStack(spacing: 0) {
+            ForEach(self.elms) { elm in
+                if case .song(let track) = elm {
+                    Button {
+                        Task { await self.playHref(href: track.href) }
+                    } label: {
+                        LibraryTrackRow(track, number: track.trackNumber, showCover: true)
+                            .padding(.vertical, 5.0)
+                    }
+                    .buttonStyle(.plain)
+                    .onAppear {
+                        loadMoreIfNeeded(elm)
+                    }
+
+                    Divider()
+                }
+            }
+        }
+        .padding(.horizontal)
+    }
+
+    private var artists: some View {
+        LazyVStack(spacing: 0) {
+            ForEach(self.elms) { elm in
+                if case .artist(let artist) = elm {
+                    NavigationLink(value: elm) {
+                        HStack(spacing: 12) {
+                            AsyncImage(url: URL(string: artist.artwork)) { image in
+                                image
+                                    .resizable()
+                                    .scaledToFill()
+                            } placeholder: {
+                                Color.secondary.opacity(0.2)
+                            }
+                            .frame(width: 50, height: 50)
+                            .clipShape(Circle())
+
+                            Text(artist.name)
+                                .font(.body)
+                                .lineLimit(1)
+
+                            Spacer()
+                        }
+                        .padding(.vertical, 5.0)
+                    }
+                    .buttonStyle(.plain)
+                    .onAppear {
+                        loadMoreIfNeeded(elm)
+                    }
+
+                    Divider()
+                }
+            }
+        }
+        .padding(.horizontal)
+    }
+
+    private func loadMoreIfNeeded(_ elm: LibraryElement) {
+        // Reached the end of the loaded rows: fetch the next page
+        guard elm.id == self.elms.last?.id else { return }
+        Task { await self.loadMore() }
+    }
 }
 
 extension BrowserTabView {
+    @MainActor
+    func loadMore() async {
+        guard !self.isLoadingMore, self.canLoadMore else { return }
+
+        self.isLoadingMore = true
+        let more = await self.getLibrary(offset: self.offset)
+        if more.isEmpty {
+            self.canLoadMore = false
+        } else {
+            self.elms.append(contentsOf: more)
+            self.offset += 10
+        }
+        self.isLoadingMore = false
+    }
+
+    func playHref(href: String) async {
+        do {
+            let path: String = device.useV2 ? "playback/play-href" : "playback/play-item-href"
+            _ = try await device.sendRequest(endpoint: path, method: "POST", body: ["href": href])
+        } catch {
+            print("Error playing track: \(error)")
+        }
+    }
+
     func getLibrary(limit: Int = 10, offset: Int = 0) async -> [LibraryElement] {
         switch self.tab {
             case .albums:
                 return await self.getAlbums(limit: limit, offset: offset).map { LibraryElement.album($0) }
             case .playlists:
                 return await self.getPlaylists(limit: limit, offset: offset).map { LibraryElement.playlist($0) }
+            case .songs:
+                return await self.getSongs(limit: limit, offset: offset).map { LibraryElement.song($0) }
+            case .artists:
+                return await self.getArtists(limit: limit, offset: offset).map { LibraryElement.artist($0) }
         }
     }
 
@@ -148,5 +234,34 @@ extension BrowserTabView {
 
         return []
     }
-}
 
+    func getSongs(limit: Int = 10, offset: Int = 0) async -> [LibraryTrack] {
+        do {
+            let data = try await device.runAppleMusicAPI(path: "/v1/me/library/songs?limit=\(limit)&offset=\(offset)")
+            guard let arrayd = data as? [[String: Any]] else { return [] }
+
+            return arrayd
+                .filter { ($0["type"] as? String) == "library-songs" }
+                .map { LibraryTrack(data: $0) }
+        } catch {
+            print("Error getting library songs: \(error)")
+        }
+
+        return []
+    }
+
+    func getArtists(limit: Int = 10, offset: Int = 0) async -> [LibraryArtist] {
+        do {
+            let data = try await device.runAppleMusicAPI(path: "/v1/me/library/artists?limit=\(limit)&offset=\(offset)")
+            guard let arrayd = data as? [[String: Any]] else { return [] }
+
+            return arrayd
+                .filter { ($0["type"] as? String) == "library-artists" }
+                .map { LibraryArtist(data: $0) }
+        } catch {
+            print("Error getting library artists: \(error)")
+        }
+
+        return []
+    }
+}

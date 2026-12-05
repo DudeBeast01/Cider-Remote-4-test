@@ -3,9 +3,10 @@
 import SwiftUI
 
 enum BrowserTab: String, CaseIterable, Identifiable {
-//    case songs
     case albums
     case playlists
+    case songs
+    case artists
 
     var id: String {
         self.rawValue
@@ -13,23 +14,27 @@ enum BrowserTab: String, CaseIterable, Identifiable {
 
     var localized: String {
         switch self {
-//            case .songs:
-//                "Songs"
             case .albums:
                 "Albums"
             case .playlists:
                 "Playlists"
+            case .songs:
+                "Songs"
+            case .artists:
+                "Artists"
         }
     }
 
     var symbol: String {
         switch self {
-//            case .songs:
-//                "music.note"
             case .albums:
                 "square.stack"
             case .playlists:
                 "music.note.list"
+            case .songs:
+                "music.note"
+            case .artists:
+                "music.mic"
         }
     }
 
