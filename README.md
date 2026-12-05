@@ -13,17 +13,17 @@ Squirkle Connect is an iPhone and iPad remote for [Cider](https://cider.sh/), th
 
 It is a personal fork of [Cider Remote](https://github.com/ciderapp/Cider-Remote), made with AI assistance. It is not an official Cider or Apple app.
 >[!NOTE]
->To install you must use a program like Sideloady on another device, or on iOS Altstore, Sidestore, LiveContainer, etc.
+>To install you must use a program like Sideloady on another device, or on iOS Altstore, Sidestore, LiveContainer, etc. To install you need the IPA, which you can download from the Releases tab.
 
 ## What this fork adds
 
 - A Home screen with your devices and rows of Apple Music content (recently played, stations, recommendations) that play through desktop Cider. This is new and still being tested.
 - A fix for lyrics not changing with the song
-- New Squirkle Connect name and logo
+- New Squirkle Connect name and logo, as this is an unofficial modified fork of Cider Remote by Cider Collective.
 
 ## Features
 
-- Seamless communications between Squirkle Connect and [Cider](https://cider.sh/)
+- Seamless communications between Squirkle Connect and Cider on your PC
 - Live Activity with the playing track and quick actions ([ActivityKit](https://developer.apple.com/documentation/ActivityKit), iOS 16.1+)
 - Horizontal Layout (Landscape)
 - Queue Management
@@ -103,13 +103,9 @@ If you need to control Cider from a different network or while away from home, y
 
 By following these steps, you should be able to set up and use Squirkle Connect without any issues, whether on LAN or WAN.
 
-# Installing
-
-There is no App Store or TestFlight version. In the repository's **Actions** tab, open a successful **Build iOS App** run, download the unsigned IPA, and sideload it.
-
 # Feedback
 
-[Open an issue](https://github.com/DudeBeast01/Squirkle-Connect/issues) on this repository. If Issues is turned off, enable it in the repository settings.
+[Open an issue](https://github.com/DudeBeast01/Squirkle-Connect/issues) on this repository.
 
 # License and credits
 
