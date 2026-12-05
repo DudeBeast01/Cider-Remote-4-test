@@ -1,7 +1,7 @@
 > [!WARNING]
 > This app has been vibe coded using AI: Claude by Anthropic, and models from OpenCode. Expect bugs, and use it at your own risk.
 >
-> [!IMPORTANT]
+>[!IMPORTANT]
 > This app may be taken down under the request of Cider Collective.
 
 <p align="center">
