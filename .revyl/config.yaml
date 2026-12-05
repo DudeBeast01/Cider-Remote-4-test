@@ -1,0 +1,23 @@
+project:
+    id: 7351f621-766e-44c4-af7f-82ad0c218c44
+session:
+    idle_timeout_seconds: 1800
+build:
+    framework: ios
+    profiles:
+        preview:
+            ios:
+                app_id: 13d9eb3a-ec3b-4731-8785-f3cb388cce4b
+                build_commands:
+                    - python3 .revyl/scripts/exclude_legacy_queue.py
+                    - xcodebuild -project 'Squirkle Connect.xcodeproj' -scheme 'Squirkle Connect' -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' ARCHS=arm64 -derivedDataPath build
+                output_path: build/Build/Products/Debug-iphonesimulator/*.app
+pr_review:
+    enabled: true
+    build:
+        kind: revyl
+        profile: preview
+    proof_of_changes:
+        enabled: true
+        harness:
+            kind: revyl

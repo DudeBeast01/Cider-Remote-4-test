@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 /// Rows of Apple Music content which play on the given Cider device
 struct HomeFeedView: View {
@@ -12,6 +13,8 @@ struct HomeFeedView: View {
     @State private var isLoading: Bool = false
     @State private var playFailed: Bool = false
     @State private var failure: String? = nil
+    /// Small artwork for the Recently Played widget, cached per item
+    @State private var recentArtwork: [String: Data] = [:]
 
     /// Reloads when the device comes online or the token changes
     private var loadKey: String {
@@ -121,9 +124,49 @@ struct HomeFeedView: View {
         // Keep what is on screen if this load came back empty
         if !result.shelves.isEmpty {
             shelves = result.shelves
+
+            // Mirror the first shelf into the app group for the Recently Played widget
+            if let recent = result.shelves.first(where: { $0.title.localizedCaseInsensitiveContains("recent") }) ?? result.shelves.first {
+                await storeRecent(recent.items)
+            }
         }
         failure = result.failure
         isLoading = false
+    }
+
+    /// Writes the Recently Played tiles, with downscaled artwork, to the shared
+    /// snapshot so the widget can render and play them without opening the app.
+    @MainActor
+    private func storeRecent(_ items: [HomeItem]) async {
+        var tiles: [SnapshotTile] = []
+        for item in items.prefix(8) {
+            let data = await artwork(for: item)
+            tiles.append(SnapshotTile(id: item.id, href: item.href, title: item.title, subtitle: item.subtitle, artworkData: data))
+        }
+
+        var snapshot = SnapshotStore.current
+        snapshot.recent = tiles
+        SnapshotStore.write(snapshot)
+    }
+
+    private func artwork(for item: HomeItem) async -> Data? {
+        if let cached = recentArtwork[item.id] { return cached }
+        guard let url = item.artworkURL,
+              let (data, _) = try? await URLSession.shared.data(from: url),
+              let image = UIImage(data: data),
+              let thumbnail = Self.thumbnail(image) else { return nil }
+        recentArtwork[item.id] = thumbnail
+        return thumbnail
+    }
+
+    private static func thumbnail(_ image: UIImage) -> Data? {
+        let side: CGFloat = 180
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        return UIGraphicsImageRenderer(size: CGSize(width: side, height: side), format: format)
+            .jpegData(withCompressionQuality: 0.7) { _ in
+                image.draw(in: CGRect(x: 0, y: 0, width: side, height: side))
+            }
     }
 
     @MainActor

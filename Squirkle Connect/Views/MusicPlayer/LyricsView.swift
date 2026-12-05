@@ -136,6 +136,17 @@ struct LyricsView: View {
         guard await self.fetchLyricsAm() == false, !Task.isCancelled else { return }
 
         _ = await self.fetchLyricsMxm()
+
+        guard !Task.isCancelled else { return }
+        storeLyricsSnapshot()
+    }
+
+    /// Shares the parsed lyrics with the widget extension so it can show the
+    /// current line at a glance.
+    private func storeLyricsSnapshot() {
+        var snapshot = SnapshotStore.current
+        snapshot.lyrics = lyrics.map { SnapshotLyric(text: $0.text, timestamp: $0.timestamp) }
+        SnapshotStore.write(snapshot)
     }
 
     /// Returns true if the lyrics were found and fetched

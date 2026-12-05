@@ -120,8 +120,10 @@ struct NowPlayingLiveActivity: Widget {
                 Image(uiImage: image)
                     .resizable()
             } else {
-                Image("Logo")
+                Image(systemName: "music.note")
                     .resizable()
+                    .scaledToFit()
+                    .padding(side * 0.2)
             }
         }
         .scaledToFill()

@@ -56,25 +56,29 @@ struct PlayPauseControl: ControlWidget {
         private func fetchPlaying(_ configuration: PlayPauseControl.PlayPauseConfiguration) async throws -> DeviceEntity {
             guard var device = configuration.device else { return .placeholder }
 
-            let (status, data) = await device.sendRequest(endpoint: "playback/is-playing", method: "GET")
-            if status == 200 {
-                if let jsonDict = data as? [String: Any] {
-                    let j = jsonDict["is_playing"] as? Int == 1
-                    print(j ? "[Control] - playing" : "[Control - paused]")
+            if device.useV2 {
+                let (status, data) = await device.sendRequest(endpoint: "playback/state")
+                if status == 200 {
+                    let playing = (data as? [String: Any])?["state"] as? String == "playing"
                     device.isActive = true
-                    device.isPlaying = j
-
-                    return device
+                    device.isPlaying = playing
                 } else {
-                    device.isActive = true
+                    device.isActive = false
                     device.isPlaying = false
-                    return device
                 }
+                return device
+            }
+
+            let (status, data) = await device.sendRequest(endpoint: "playback/is-playing")
+            if status == 200 {
+                let playing = ((data as? [String: Any])?["is_playing"] as? NSNumber)?.boolValue ?? false
+                device.isActive = true
+                device.isPlaying = playing
             } else {
                 device.isActive = false
                 device.isPlaying = false
-                return device
             }
+            return device
         }
     }
 }

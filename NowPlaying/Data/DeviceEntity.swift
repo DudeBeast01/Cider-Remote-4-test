@@ -47,16 +47,30 @@ struct DeviceEntity: Identifiable, Codable, AppEntity {
         DisplayRepresentation(stringLiteral: self.name)
     }
 
-    // Never "throws" to prevent control name being displayed
-    func sendRequest(endpoint: String, method: String = "GET", body: [String: Any]? = nil) async -> (statusCode: Int, response: Any) {
+    /// Same rule as the main app: Cider 4.x and newer speak the v2 API. The
+    /// shared `Device` struct does not carry the version, so read it from the
+    /// raw saved JSON instead.
+    var useV2: Bool {
+        guard let data = UserDefaults.main.data(forKey: "savedDevices"),
+              let entries = try? JSONSerialization.jsonObject(with: data) as? [[String: Any]],
+              let entry = entries.first(where: { ($0["id"] as? String)?.caseInsensitiveCompare(id.uuidString) == .orderedSame }),
+              let version = entry["version"] as? String,
+              let major = Int(version.split(separator: ".").first ?? "") else {
+            return false
+        }
+        return major >= 4
+    }
+
+    /// v2 wraps its payload in "data"; v1 returns the bare object. Both are
+    /// unwrapped here so callers get the inner dictionary either way.
+    func sendRequest(endpoint: String, method: String = "GET", body: [String: Any]? = nil, version: String? = nil) async -> (statusCode: Int, response: Any) {
+        let v = version ?? (useV2 ? "v2" : "v1")
         let baseURL = self.connectionMethod == "tunnel"
         ? "https://\(self.host)"
         : "http://\(self.host):10767"
-        guard let url = URL(string: "\(baseURL)/api/v1/\(endpoint)") else {
+        guard let url = URL(string: "\(baseURL)/api/\(v)/\(endpoint)") else {
             return (statusCode: -1, response: -1)
         }
-
-        print("Sending request to: \(url.absoluteString)")
 
         var request = URLRequest(url: url)
         request.httpMethod = method
@@ -66,28 +80,20 @@ struct DeviceEntity: Identifiable, Codable, AppEntity {
         if let body = body {
             request.httpBody = try? JSONSerialization.data(withJSONObject: body)
             request.addValue("application/json", forHTTPHeaderField: "Content-Type")
-            print("Request body: \(body)")
         }
 
         if let (data, response) = try? await URLSession.shared.data(for: request) {
-            //        print("Response raw: \(String(data: data, encoding: .utf8) ?? "[No data]")")
-
             guard let httpResponse = response as? HTTPURLResponse else {
                 return (statusCode: -1, response: -1)
             }
 
-            print("Response status code: \(httpResponse.statusCode)")
-
-            //        guard (200...299).contains(httpResponse.statusCode) else {
-            //            throw NetworkError.serverError("Server responded with status code \(httpResponse.statusCode)")
-            //        }
-
             do {
                 let json = try JSONSerialization.jsonObject(with: data, options: [])
-                //            print("Received data: \(json)")
+                if v == "v2", let jsonDict = json as? [String: Any], let inner = jsonDict["data"] {
+                    return (statusCode: httpResponse.statusCode, response: inner)
+                }
                 return (statusCode: httpResponse.statusCode, response: json)
             } catch {
-                print(error)
                 return (statusCode: -1, response: error)
             }
         } else {
@@ -99,7 +105,7 @@ struct DeviceEntity: Identifiable, Codable, AppEntity {
 struct DeviceQuery: EntityQuery {
     init() {}
 
-    private func loadDevices() -> [DeviceEntity] {
+    func loadDevices() -> [DeviceEntity] {
         guard let savedDevicesData: Data = UserDefaults.main.data(forKey: "savedDevices") else { return [] }
 
         do {

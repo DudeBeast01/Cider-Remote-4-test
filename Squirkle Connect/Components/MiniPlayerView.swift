@@ -9,6 +9,9 @@ struct MiniPlayerView: View {
     @State private var track: MiniTrack?
     @State private var isPlaying: Bool = false
     @State private var isBusy: Bool = false
+    /// Cached artwork for the shared widget snapshot, refreshed per track
+    @State private var artworkData: Data?
+    @State private var artworkTrackID: String?
 
     var body: some View {
         Group {
@@ -94,31 +97,82 @@ struct MiniPlayerView: View {
     private func refresh() async {
         guard device.isActive else { return }
 
+        var newTrack: MiniTrack?
         do {
             let data = try await device.sendRequest(endpoint: "playback/now-playing", method: "GET")
             if let dict = data as? [String: Any] {
                 // v1 nests the track under "info"; v2 returns it directly
                 let info = dict["info"] as? [String: Any] ?? dict
-                if let newTrack = MiniTrack(info: info) {
-                    track = newTrack
-                }
+                newTrack = MiniTrack(info: info)
             }
         } catch {
             print("[MiniPlayer] now-playing: \(error)")
         }
 
+        var newPlaying = isPlaying
         if device.useV2 {
             // v2 has no playback/is-playing; the state endpoint is the equivalent
             if let result = try? await device.sendRequest(endpoint: "playback/state", method: "GET"),
                let playing = result as? [String: Any],
                let state = playing["state"] as? String {
-                isPlaying = state == "playing"
+                newPlaying = state == "playing"
             }
         } else if let result = try? await device.sendRequest(endpoint: "playback/is-playing", method: "GET"),
                   let playing = result as? [String: Any],
                   let state = playing["is_playing"] as? Int {
-            isPlaying = state == 1
+            newPlaying = state == 1
         }
+
+        if let newTrack { track = newTrack }
+        isPlaying = newPlaying
+
+        // Enforce a sleep timer armed from a widget or Shortcut
+        if let end = SnapshotStore.current.sleepTimerEnd {
+            if Date() >= end {
+                if newPlaying {
+                    let path = device.useV2 ? "playback/toggle" : "playback/playpause"
+                    _ = try? await device.sendRequest(endpoint: path, method: "POST")
+                }
+                var cleared = SnapshotStore.current
+                cleared.sleepTimerEnd = nil
+                SnapshotStore.write(cleared, force: true)
+                isPlaying = false
+                newPlaying = false
+            }
+        }
+
+        if let newTrack {
+            await storeSnapshot(newTrack, isPlaying: newPlaying)
+        }
+    }
+
+    /// Mirrors the mini player into the app group so the Home Screen widgets
+    /// have something to render. Widgets cannot poll Cider themselves.
+    @MainActor
+    private func storeSnapshot(_ track: MiniTrack, isPlaying: Bool) async {
+        var snapshot = SnapshotStore.current
+        snapshot.deviceID = device.id
+        snapshot.deviceName = device.friendlyName
+        snapshot.title = track.title
+        snapshot.artist = track.artist
+        snapshot.duration = track.duration
+        snapshot.position = track.position
+        snapshot.isPlaying = isPlaying
+        snapshot.updatedAt = .now
+
+        if track.id != artworkTrackID {
+            artworkTrackID = track.id
+            artworkData = await Self.loadArtwork(from: track.artworkURL)
+        }
+        snapshot.artworkData = artworkData
+
+        SnapshotStore.write(snapshot)
+    }
+
+    private static func loadArtwork(from url: URL?) async -> Data? {
+        guard let url else { return nil }
+        guard let (data, _) = try? await URLSession.shared.data(from: url) else { return nil }
+        return data
     }
 
     @MainActor

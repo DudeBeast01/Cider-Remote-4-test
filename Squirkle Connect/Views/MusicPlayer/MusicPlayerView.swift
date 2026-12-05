@@ -128,6 +128,7 @@ struct MusicPlayerView: View {
             .onChange(of: currentTrack?.id) { _, _ in scheduleLiveActivityUpdate() }
             .onChange(of: isPlaying) { _, _ in scheduleLiveActivityUpdate() }
             .onChange(of: duration) { _, _ in scheduleLiveActivityUpdate() }
+            .onChange(of: queueItems) { _, _ in storeQueueSnapshot() }
             .onChange(of: currentTime) { old, new in
                 // Normal ticks are ignored; only a seek moves the progress bar
                 if abs(new - old) > 3 { scheduleLiveActivityUpdate() }
@@ -1212,9 +1213,13 @@ struct MusicPlayerView: View {
         sleepTimer = nil
         sleepTimerEnd = nil
 
-        guard minutes > 0 else { return }
+        guard minutes > 0 else {
+            storeSleepTimer(nil)
+            return
+        }
 
         sleepTimerEnd = Date().addingTimeInterval(TimeInterval(minutes * 60))
+        storeSleepTimer(sleepTimerEnd)
         sleepTimer = Task {
             try? await Task.sleep(for: .seconds(Double(minutes * 60)))
             guard !Task.isCancelled else { return }
@@ -1225,7 +1230,24 @@ struct MusicPlayerView: View {
 
             sleepTimerEnd = nil
             sleepTimer = nil
+            storeSleepTimer(nil)
         }
+    }
+
+    /// Keeps the widget and the app agreeing on when playback should stop
+    private func storeSleepTimer(_ end: Date?) {
+        var snapshot = SnapshotStore.current
+        snapshot.sleepTimerEnd = end
+        SnapshotStore.write(snapshot, force: true)
+    }
+
+    /// Mirrors the upcoming queue into the app group for the Up Next widget
+    private func storeQueueSnapshot() {
+        var snapshot = SnapshotStore.current
+        snapshot.queue = queueItems.prefix(12).map {
+            SnapshotTrack(id: $0.id, title: $0.title, artist: $0.artist, duration: $0.duration)
+        }
+        SnapshotStore.write(snapshot)
     }
 
     func cycleRepeat() async {

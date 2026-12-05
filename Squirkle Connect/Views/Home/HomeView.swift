@@ -4,6 +4,8 @@ import SwiftUI
 struct HomeView: View {
     /// Opens the app settings sheet, owned by `ContentView`
     var onSettings: () -> Void = {}
+    /// Bumped when a widget asks to show the full player
+    var openPlayerToken: Int = 0
 
     @ObservedObject private var deviceManager: DeviceManager = .shared
 
@@ -50,15 +52,30 @@ struct HomeView: View {
             MusicPlayerView(device: device)
                 .tint(Color.cider)
         }
+        .onChange(of: openPlayerToken) { _, _ in
+            if let homeDevice {
+                viewingDevice = homeDevice
+            }
+        }
         // The loop stops when Home is no longer visible. Checks already running are
         // left to finish, as a cancelled request would show the device as offline.
         .task {
             while !Task.isCancelled {
+                // Keep the app and the widget/Shortcut device selection in sync
+                if let shared = UserDefaults.main.string(forKey: "homeDeviceID"),
+                   !shared.isEmpty,
+                   shared != homeDeviceID {
+                    homeDeviceID = shared
+                }
+
                 for device in deviceManager.devices {
                     Task { await deviceManager.checkDeviceActivity(device) }
                 }
                 try? await Task.sleep(for: .seconds(max(refreshInterval, 1)))
             }
+        }
+        .onChange(of: homeDeviceID) { _, value in
+            UserDefaults.main.set(value, forKey: "homeDeviceID")
         }
     }
 

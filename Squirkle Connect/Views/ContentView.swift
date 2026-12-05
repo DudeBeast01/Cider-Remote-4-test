@@ -13,6 +13,9 @@ struct ContentView: View {
     @State private var showingSettings = false
     @StateObject private var prompt: AppPrompt = .shared
 
+    /// Bumped by `squirkle://open` so Home presents the full player
+    @State private var openPlayerToken: Int = 0
+
     @State private var updatePopup: Bool = false
 
     @AppStorage("requireBiometricLock") private var requireBiometricLock: Bool = false
@@ -30,7 +33,7 @@ struct ContentView: View {
         ZStack {
             HomeView(onSettings: {
                 self.showingSettings.toggle()
-            })
+            }, openPlayerToken: openPlayerToken)
 
             if !isGlass {
                 if AppPrompt.shared.showingPrompt == .newDevice {
@@ -100,10 +103,17 @@ struct ContentView: View {
     }
 
     /// Handles `squirkle://play?href=...` links from Shortcuts, the share sheet
-    /// or other apps, playing them on the first paired Cider.
+    /// or other apps, playing them on the first paired Cider. `squirkle://open`
+    /// simply brings up the full player, which the widgets use.
     private func handle(_ url: URL) {
-        guard url.scheme?.lowercased() == "squirkle",
-              url.host == "play",
+        guard url.scheme?.lowercased() == "squirkle" else { return }
+
+        if url.host == "open" {
+            openPlayerToken += 1
+            return
+        }
+
+        guard url.host == "play",
               let components = URLComponents(url: url, resolvingAgainstBaseURL: false),
               let href = components.queryItems?.first(where: { $0.name == "href" })?.value,
               let device = DeviceManager.shared.devices.first else { return }

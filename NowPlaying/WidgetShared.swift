@@ -9,7 +9,9 @@ extension UserDefaults {
 }
 
 extension Color {
-    static let cider = Color("CiderColor")
+    /// Squirkle Connect blue. Defined numerically so the widget extension does
+    /// not depend on the app's asset catalog.
+    static let cider = Color(red: 29 / 255, green: 111 / 255, blue: 232 / 255)
 }
 
 enum ConnectionMethod: String, Codable {

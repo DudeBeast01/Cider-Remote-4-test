@@ -28,9 +28,8 @@ struct TimeTrackIntent: AppIntent {
     }
 
     func perform() async throws -> some IntentResult {
-//		let path: String = device.useV2 ? "playback/state" : "playback/active"
-//        let (statusCode, _) = await device.sendRequest(endpoint: path)
-		let (statusCode, _) = await device.sendRequest(endpoint: "playback/active")
+        let check = device.useV2 ? "playback/state" : "playback/active"
+        let (statusCode, _) = await device.sendRequest(endpoint: check)
 
         if statusCode == 200 {
             var req: String = "playback/unknown"
@@ -41,8 +40,10 @@ struct TimeTrackIntent: AppIntent {
                 case .skip:
                     req = "playback/next"
             }
-            
+
             (_, _) = await device.sendRequest(endpoint: req, method: "POST")
+            try? await Task.sleep(for: .milliseconds(800))
+            await LiveControlIntent.refreshSnapshot(from: device)
             return .result()
         }
         return .result()

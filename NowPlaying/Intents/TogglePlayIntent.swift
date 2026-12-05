@@ -30,14 +30,21 @@ struct TogglePlayIntent: AppIntent, SetValueIntent {
     }
 
     func perform() async throws -> some IntentResult {
-        let (statusCode, _) = await device.sendRequest(endpoint: "playback/active")
+        let check = device.useV2 ? "playback/state" : "playback/active"
+        let (statusCode, _) = await device.sendRequest(endpoint: check)
 
         if statusCode == 200 {
-            (_, _) = await device.sendRequest(endpoint: self.action.rawValue, method: "POST")
+            let toggle = device.useV2 ? "playback/toggle" : "playback/playpause"
+            (_, _) = await device.sendRequest(endpoint: toggle, method: "POST")
 
-            let (_, data) = await device.sendRequest(endpoint: "playback/is-playing", method: "GET")
+            let (_, data) = await device.sendRequest(endpoint: device.useV2 ? "playback/state" : "playback/is-playing")
             if let jsonDict = data as? [String: Any] {
-                self.device.isPlaying = jsonDict["is_playing"] as? Int == 1
+                if device.useV2 {
+                    self.device.isPlaying = jsonDict["state"] as? String == "playing"
+                } else {
+                    self.device.isPlaying = (jsonDict["is_playing"] as? NSNumber)?.boolValue ?? false
+                }
+                await LiveControlIntent.refreshSnapshot(from: device, isPlaying: self.device.isPlaying)
 
                 if #available(iOS 18.0, *) {
                     ControlCenter.shared.reloadControls(ofKind: "com.dudebeast01.squirkleconnect.PlayPauseControl")
@@ -69,10 +76,12 @@ struct TogglePlayButtonIntent: AppIntent {
         guard let devices = await self.getDevices() else { return .result() }
 
         for device in devices {
-            let (statusCode, _) = await device.sendRequest(endpoint: "playback/active")
+            let check = device.useV2 ? "playback/state" : "playback/active"
+            let (statusCode, _) = await device.sendRequest(endpoint: check)
 
             if statusCode == 200 {
-                (_, _) = await device.sendRequest(endpoint: "playback/playpause", method: "POST")
+                let toggle = device.useV2 ? "playback/toggle" : "playback/playpause"
+                (_, _) = await device.sendRequest(endpoint: toggle, method: "POST")
 
                 if #available(iOS 18.0, *) {
                     ControlCenter.shared.reloadControls(ofKind: "com.dudebeast01.squirkleconnect.PlayPauseControl")
@@ -93,6 +102,35 @@ struct TogglePlayButtonIntent: AppIntent {
         } else {
             return try? await DeviceQuery().suggestedEntities()
         }
+    }
+}
+
+/// Play/pause button used by the Home Screen widgets. A plain `AppIntent` so it
+/// can run from the widget extension without needing a Live Activity.
+struct WidgetPlayPauseIntent: AppIntent {
+    static var title: LocalizedStringResource = "Play or pause Cider"
+    static var description: IntentDescription = IntentDescription(stringLiteral: "Toggle playback on a Cider device")
+    static var isDiscoverable: Bool = false
+
+    @Parameter(title: "Device ID")
+    var deviceID: String
+
+    init() {}
+
+    init(deviceID: String) {
+        self.deviceID = deviceID
+    }
+
+    func perform() async throws -> some IntentResult {
+        let devices = try await DeviceQuery().suggestedEntities()
+        guard let device = devices.first(where: { $0.id.uuidString == deviceID }) else { return .result() }
+
+        let path = device.useV2 ? "playback/toggle" : "playback/playpause"
+        _ = await device.sendRequest(endpoint: path, method: "POST")
+
+        try? await Task.sleep(for: .milliseconds(600))
+        await LiveControlIntent.refreshSnapshot(from: device)
+        return .result()
     }
 }
 
@@ -137,12 +175,19 @@ struct LiveControlIntent: LiveActivityIntent {
         let devices = try await DeviceQuery().suggestedEntities()
         guard let device = devices.first(where: { $0.id.uuidString == deviceID }) else { return .result() }
 
-        let (status, _) = await device.sendRequest(endpoint: "playback/\(command)", method: "POST")
+        let path: String
+        if command == "playpause" {
+            path = device.useV2 ? "playback/toggle" : "playback/playpause"
+        } else {
+            path = "playback/\(command)"
+        }
+        let (status, _) = await device.sendRequest(endpoint: path, method: "POST")
         guard status == 200 else { return .result() }
 
         // Give Cider a moment before asking what is playing now
         try? await Task.sleep(for: .milliseconds(800))
         await refreshActivity(from: device)
+        await Self.refreshSnapshot(from: device)
         return .result()
     }
 
@@ -168,15 +213,67 @@ struct LiveControlIntent: LiveActivityIntent {
         } else if let artworkURL, let (data, _) = try? await URLSession.shared.data(from: artworkURL) {
             track.thumbnail = LiveArtwork.thumbnail(from: data)
         }
-        track.duration = (info["durationInMillis"] as? Double ?? 0) / 1000
-        track.position = info["currentPlaybackTime"] as? Double ?? 0
+        track.duration = Self.number(info["durationInMillis"]) / 1000
+        track.position = Self.number(info["currentPlaybackTime"])
 
-        let (_, playing) = await device.sendRequest(endpoint: "playback/is-playing")
+        let (_, playing) = await device.sendRequest(endpoint: device.useV2 ? "playback/state" : "playback/is-playing")
         let playingJSON = playing as? [String: Any]
-        let flag = playingJSON?["is_playing"] ?? (playingJSON?["data"] as? [String: Any])?["is_playing"]
-        track.isPlaying = (flag as? NSNumber)?.boolValue ?? old.isPlaying
+        if device.useV2, let state = playingJSON?["state"] as? String {
+            track.isPlaying = state == "playing"
+        } else if let flag = playingJSON?["is_playing"] as? NSNumber {
+            track.isPlaying = flag.boolValue
+        }
         track.updatedAt = .now
 
         await activity.update(.init(state: .init(trackInfo: track), staleDate: nil))
+    }
+
+    /// Re-reads what Cider is playing and writes the widget snapshot. Widgets
+    /// can't poll, so the app process refreshes this after every intent.
+    static func refreshSnapshot(from device: DeviceEntity, isPlaying: Bool? = nil) async {
+        let (_, response) = await device.sendRequest(endpoint: "playback/now-playing")
+        let root = response as? [String: Any]
+        let info = (root?["data"] as? [String: Any]) ?? root
+        guard let info, let title = info["name"] as? String else { return }
+
+        let template = (info["artwork"] as? [String: Any])?["url"] as? String
+        let artworkURL = template.flatMap {
+            URL(string: $0.replacingOccurrences(of: "{w}", with: "400").replacingOccurrences(of: "{h}", with: "400"))
+        }
+        var artworkData: Data?
+        if let artworkURL, let (data, _) = try? await URLSession.shared.data(from: artworkURL) {
+            artworkData = LiveArtwork.thumbnail(from: data)
+        }
+
+        var snapshot = SnapshotStore.current
+        snapshot.deviceID = device.id
+        snapshot.deviceName = device.name
+        snapshot.title = title
+        snapshot.artist = info["artistName"] as? String ?? ""
+        snapshot.artworkData = artworkData
+        snapshot.duration = number(info["durationInMillis"]) / 1000
+        snapshot.position = number(info["currentPlaybackTime"])
+        snapshot.updatedAt = .now
+        if let isPlaying {
+            snapshot.isPlaying = isPlaying
+        } else {
+            let (_, playing) = await device.sendRequest(endpoint: device.useV2 ? "playback/state" : "playback/is-playing")
+            if device.useV2 {
+                if let state = (playing as? [String: Any])?["state"] as? String {
+                    snapshot.isPlaying = state == "playing"
+                }
+            } else if let flag = (playing as? [String: Any])?["is_playing"] as? NSNumber {
+                snapshot.isPlaying = flag.boolValue
+            }
+        }
+        SnapshotStore.write(snapshot)
+    }
+
+    private static func number(_ value: Any?) -> Double {
+        if let value = value as? Double { return value }
+        if let value = value as? Int { return Double(value) }
+        if let value = value as? NSNumber { return value.doubleValue }
+        if let value = value as? String, let parsed = Double(value) { return parsed }
+        return 0
     }
 }

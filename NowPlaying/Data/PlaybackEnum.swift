@@ -4,7 +4,7 @@ import Foundation
 import AppIntents
 
 enum PlaybackEnum: String, AppEnum {
-    case toggle = "playback/playpause"
+    case toggle = "playback/toggle"
     case play = "playback/play"
     case pause = "playback/pause"
 
