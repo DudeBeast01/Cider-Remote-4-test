@@ -1,0 +1,158 @@
+import SwiftUI
+
+/// Compact now-playing bar for the paired Cider, shown above the tab bar
+struct MiniPlayerView: View {
+    @ObservedObject var device: Device
+    /// Called when the bar is tapped
+    let onOpen: () -> Void
+
+    @State private var track: MiniTrack?
+    @State private var isPlaying: Bool = false
+    @State private var isBusy: Bool = false
+
+    var body: some View {
+        Group {
+            if let track, device.isActive {
+                HStack(spacing: 12) {
+                    AsyncImage(url: track.artworkURL) { image in
+                        image
+                            .resizable()
+                            .scaledToFill()
+                    } placeholder: {
+                        Color.secondary.opacity(0.2)
+                    }
+                    .frame(width: 40, height: 40)
+                    .clipShape(RoundedRectangle(cornerRadius: 8))
+
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(track.title)
+                            .font(.subheadline)
+                            .lineLimit(1)
+                        Text(track.artist)
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                            .lineLimit(1)
+                    }
+
+                    Spacer()
+
+                    Button {
+                        Task { await togglePlay() }
+                    } label: {
+                        Image(systemName: isPlaying ? "pause.fill" : "play.fill")
+                            .font(.system(size: 18))
+                            .frame(width: 34, height: 34)
+                    }
+                    .buttonStyle(.plain)
+                    .disabled(isBusy)
+
+                    Button {
+                        Task { await next() }
+                    } label: {
+                        Image(systemName: "forward.fill")
+                            .font(.system(size: 16))
+                            .frame(width: 34, height: 34)
+                    }
+                    .buttonStyle(.plain)
+                    .disabled(isBusy)
+                }
+                .padding(.horizontal, 16)
+                .padding(.vertical, 8)
+                .contentShape(Rectangle())
+                .onTapGesture(perform: onOpen)
+            }
+        }
+        .task(id: device.isActive) {
+            await poll()
+        }
+    }
+
+    private func poll() async {
+        guard device.isActive else {
+            track = nil
+            return
+        }
+
+        while !Task.isCancelled {
+            await refresh()
+            try? await Task.sleep(for: .seconds(4))
+        }
+    }
+
+    @MainActor
+    private func refresh() async {
+        guard device.isActive else { return }
+
+        do {
+            let data = try await device.sendRequest(endpoint: "playback/now-playing", method: "GET")
+            if let dict = data as? [String: Any] {
+                // v1 nests the track under "info"; v2 returns it directly
+                let info = dict["info"] as? [String: Any] ?? dict
+                if let newTrack = MiniTrack(info: info) {
+                    track = newTrack
+                }
+            }
+        } catch {
+            print("[MiniPlayer] now-playing: \(error)")
+        }
+
+        if let result = try? await device.sendRequest(endpoint: "playback/is-playing", method: "GET"),
+           let playing = result as? [String: Any],
+           let state = playing["is_playing"] as? Int {
+            isPlaying = state == 1
+        }
+    }
+
+    @MainActor
+    private func togglePlay() async {
+        isBusy = true
+        defer { isBusy = false }
+
+        do {
+            _ = try await device.sendRequest(endpoint: "playback/playpause", method: "POST")
+            isPlaying.toggle()
+        } catch {
+            print("[MiniPlayer] playpause: \(error)")
+        }
+    }
+
+    @MainActor
+    private func next() async {
+        isBusy = true
+        defer { isBusy = false }
+
+        do {
+            _ = try await device.sendRequest(endpoint: "playback/next", method: "POST")
+            await refresh()
+        } catch {
+            print("[MiniPlayer] next: \(error)")
+        }
+    }
+}
+
+/// The few fields the mini player needs from Cider's now-playing reply
+struct MiniTrack: Equatable {
+    let id: String
+    let title: String
+    let artist: String
+    let artworkURL: URL?
+
+    init?(info: [String: Any]) {
+        guard let title = info["name"] as? String, !title.isEmpty else { return nil }
+
+        let playParams = info["playParams"] as? [String: Any]
+        self.id = playParams?["id"] as? String ?? title
+        self.title = title
+        self.artist = info["artistName"] as? String ?? ""
+
+        if let artwork = info["artwork"] as? [String: Any],
+           let url = artwork["url"] as? String {
+            self.artworkURL = URL(string: url
+                .replacingOccurrences(of: "{w}", with: "100")
+                .replacingOccurrences(of: "{h}", with: "100")
+                .replacingOccurrences(of: "{f}", with: "jpg"))
+        } else {
+            self.artworkURL = nil
+        }
+    }
+}

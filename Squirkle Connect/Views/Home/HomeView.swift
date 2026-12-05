@@ -18,36 +18,10 @@ struct HomeView: View {
     @State private var feedReloadToken: Int = 0
     @State private var selectedTab: HomeTab = .home
 
-    @Namespace private var tabSelection
-
-    enum HomeTab: String, CaseIterable, Identifiable {
+    enum HomeTab: String, Hashable {
         case library
         case home
         case search
-
-        var id: String { rawValue }
-
-        var title: String {
-            switch self {
-                case .library:
-                    return "Library"
-                case .home:
-                    return "Home"
-                case .search:
-                    return "Search"
-            }
-        }
-
-        var symbol: String {
-            switch self {
-                case .library:
-                    return "play.square.stack"
-                case .home:
-                    return "house"
-                case .search:
-                    return "magnifyingglass"
-            }
-        }
     }
 
     private var greeting: String {
@@ -75,21 +49,9 @@ struct HomeView: View {
     var body: some View {
         Group {
             if let homeDevice {
-                switch selectedTab {
-                    case .home:
-                        homeTab(homeDevice)
-                    case .library:
-                        BrowserView(device: homeDevice, embedded: true)
-                    case .search:
-                        SongSearchView(device: homeDevice)
-                }
+                tabs(homeDevice)
             } else {
                 emptyDevices
-            }
-        }
-        .safeAreaInset(edge: .bottom) {
-            if homeDevice != nil {
-                tabBar
             }
         }
         .navigationTitle(navigationTitleText)
@@ -115,6 +77,49 @@ struct HomeView: View {
                 }
                 try? await Task.sleep(for: .seconds(max(refreshInterval, 1)))
             }
+        }
+    }
+
+    @ViewBuilder
+    private func tabs(_ device: Device) -> some View {
+        TabView(selection: $selectedTab) {
+            Tab("Library", systemImage: "play.square.stack", value: HomeTab.library) {
+                tabContent(device) {
+                    BrowserView(device: device, embedded: true)
+                }
+            }
+
+            Tab("Home", systemImage: "house", value: HomeTab.home) {
+                tabContent(device) {
+                    homeTab(device)
+                }
+            }
+
+            Tab("Search", systemImage: "magnifyingglass", value: HomeTab.search) {
+                tabContent(device) {
+                    SongSearchView(device: device)
+                }
+            }
+        }
+        .tint(.blue)
+        .modifier(TabBarMiniPlayer(device: device) {
+            viewingDevice = device
+        })
+    }
+
+    /// The mini player rides in the tab bar accessory on iOS 26, and above the
+    /// tab bar as a safe area inset on earlier versions.
+    @ViewBuilder
+    private func tabContent<Content: View>(_ device: Device, @ViewBuilder content: () -> Content) -> some View {
+        if #available(iOS 26.0, *) {
+            content()
+        } else {
+            content()
+                .safeAreaInset(edge: .bottom) {
+                    MiniPlayerView(device: device) {
+                        viewingDevice = device
+                    }
+                }
         }
     }
 
@@ -156,42 +161,6 @@ struct HomeView: View {
         }
     }
 
-    /// Liquid Glass tab bar with a sliding selection
-    private var tabBar: some View {
-        HStack(spacing: 4) {
-            ForEach(HomeTab.allCases) { tab in
-                Button {
-                    withAnimation(.spring(duration: 0.3)) {
-                        selectedTab = tab
-                    }
-                } label: {
-                    VStack(spacing: 4) {
-                        Image(systemName: tab.symbol)
-                            .font(.system(size: 17, weight: .semibold))
-                        Text(tab.title)
-                            .font(.caption2.bold())
-                    }
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 9)
-                    .background {
-                        if selectedTab == tab {
-                            Capsule()
-                                .fill(Color.cider.opacity(0.25))
-                                .matchedGeometryEffect(id: "selectedTab", in: tabSelection)
-                        }
-                    }
-                    .contentShape(Capsule())
-                }
-                .buttonStyle(.plain)
-                .foregroundStyle(selectedTab == tab ? Color.cider : Color.secondary)
-            }
-        }
-        .padding(6)
-        .modifier(GlassBar())
-        .padding(.horizontal)
-        .padding(.bottom, 2)
-    }
-
     @MainActor
     private func refreshHome() async {
         feedReloadToken += 1
@@ -201,15 +170,19 @@ struct HomeView: View {
     }
 }
 
-/// Liquid Glass capsule on iOS 26, thin material before that
-private struct GlassBar: ViewModifier {
+/// Puts the mini player in the tab bar accessory on iOS 26
+private struct TabBarMiniPlayer: ViewModifier {
+    let device: Device
+    let onOpen: () -> Void
+
     func body(content: Content) -> some View {
         if #available(iOS 26.0, *) {
             content
-                .glassEffect(.regular, in: Capsule())
+                .tabViewBottomAccessory {
+                    MiniPlayerView(device: device, onOpen: onOpen)
+                }
         } else {
             content
-                .background(.ultraThinMaterial, in: Capsule())
         }
     }
 }
