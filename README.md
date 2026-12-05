@@ -109,4 +109,4 @@ There is no App Store or TestFlight version. In the repository's **Actions** tab
 
 # License and credits
 
-Based on [Cider Remote](https://github.com/ciderapp/Cider-Remote), © Cider Collective 2024-2026, and changed as described above. Licensed under CC BY-NC-SA 4.0; see [LICENSE](./LICENSE).
+Based on [Cider Remote](https://github.com/ciderapp/Cider-Remote), © Cider Collective 2024-2026, and changed as described above. Still licensed under Cider Collective's license CC BY-NC-SA 4.0; see [LICENSE](./LICENSE).
