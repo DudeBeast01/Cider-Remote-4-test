@@ -102,6 +102,7 @@ struct HomeView: View {
             }
         }
         .tint(.blue)
+        .sensoryFeedback(.selection, trigger: selectedTab)
         .modifier(TabBarMiniPlayer(device: device) {
             viewingDevice = device
         })

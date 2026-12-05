@@ -23,7 +23,7 @@ class Device: Identifiable, Codable, ObservableObject, Hashable {
 	@Published var client: CiderClient? = nil
 
 	var useV2: Bool {
-		return self.client?.useV2 ?? true
+		return self.client?.useV2 ?? CiderClient(device: self).useV2
 	}
 
     enum CodingKeys: String, CodingKey {
@@ -179,6 +179,7 @@ extension Device {
 
         var request = URLRequest(url: url)
         request.httpMethod = method
+        request.timeoutInterval = 30
         request.addValue(self.token, forHTTPHeaderField: "apptoken")
 
         if let body = body {
@@ -203,9 +204,14 @@ extension Device {
         do {
             let json = try JSONSerialization.jsonObject(with: data, options: [])
 			if self.useV2 {
-				let jsonData = (json as! [String: Any])["data"]!
-				print(jsonData)
-				return jsonData
+				// A v2 reply usually wraps its payload in "data", but some
+				// endpoints reply with the bare object. Never force-unwrap.
+				if let jsonDict = json as? [String: Any], let jsonData = jsonDict["data"] {
+					print(jsonData)
+					return jsonData
+				}
+
+				return json
 			} else {
 //                print("Received data: \(json)")
 				return json

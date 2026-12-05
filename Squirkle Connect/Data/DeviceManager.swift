@@ -46,6 +46,7 @@ class DeviceManager: ObservableObject {
 
     func checkDeviceActivity(_ device: Device) async {
         await MainActor.run {
+            device.client = CiderClient(device: device)
             device.isRefreshing = true
         }
 

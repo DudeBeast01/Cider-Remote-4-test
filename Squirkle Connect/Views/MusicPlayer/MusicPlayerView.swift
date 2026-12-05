@@ -64,6 +64,10 @@ struct MusicPlayerView: View {
     /// How far the player has been dragged down to be dismissed
     @State private var dragOffset: CGFloat = 0
 
+    // Sleep timer
+    @State private var sleepTimerEnd: Date? = nil
+    @State private var sleepTimer: Task<Void, Never>? = nil
+
     // Error
     @State private var errorMessage: String?
 
@@ -524,6 +528,7 @@ struct MusicPlayerView: View {
                         .foregroundStyle(Color.white)
                 }
                 .buttonStyle(.plain)
+                .sensoryFeedback(.impact(weight: .light), trigger: isPlaying)
             }
 
             HStack {
@@ -561,6 +566,26 @@ struct MusicPlayerView: View {
             .buttonStyle(.plain)
             .padding(7.5)
             .accessibilityLabel("Close player")
+
+            Menu {
+                Button("Off") {
+                    startSleepTimer(minutes: 0)
+                }
+
+                ForEach([15, 30, 45, 60], id: \.self) { minutes in
+                    Button("\(minutes) minutes") {
+                        startSleepTimer(minutes: minutes)
+                    }
+                }
+            } label: {
+                Image(systemName: sleepTimerEnd == nil ? "timer" : "timer.circle.fill")
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: 20, height: 20)
+                    .foregroundColor(sleepTimerEnd == nil ? Color.white.opacity(0.5) : Color.white)
+            }
+            .padding(7.5)
+            .accessibilityLabel("Sleep timer")
 
             Spacer()
 
@@ -1177,6 +1202,29 @@ struct MusicPlayerView: View {
             // Revert the UI change if the server request failed
             isPlaying.toggle()
             handleError(error)
+        }
+    }
+
+    /// Pauses the Cider playback after the chosen number of minutes
+    @MainActor
+    private func startSleepTimer(minutes: Int) {
+        sleepTimer?.cancel()
+        sleepTimer = nil
+        sleepTimerEnd = nil
+
+        guard minutes > 0 else { return }
+
+        sleepTimerEnd = Date().addingTimeInterval(TimeInterval(minutes * 60))
+        sleepTimer = Task {
+            try? await Task.sleep(for: .seconds(Double(minutes * 60)))
+            guard !Task.isCancelled else { return }
+
+            if isPlaying {
+                await togglePlayPause()
+            }
+
+            sleepTimerEnd = nil
+            sleepTimer = nil
         }
     }
 

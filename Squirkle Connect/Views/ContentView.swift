@@ -84,6 +84,24 @@ struct ContentView: View {
                 AppPrompt.shared.showingPrompt = .update
             }
         }
+        .onOpenURL { url in
+            self.handle(url)
+        }
+    }
+
+    /// Handles `squirkle://play?href=...` links from Shortcuts, the share sheet
+    /// or other apps, playing them on the first paired Cider.
+    private func handle(_ url: URL) {
+        guard url.scheme?.lowercased() == "squirkle",
+              url.host == "play",
+              let components = URLComponents(url: url, resolvingAgainstBaseURL: false),
+              let href = components.queryItems?.first(where: { $0.name == "href" })?.value,
+              let device = DeviceManager.shared.devices.first else { return }
+
+        Task {
+            let path = device.useV2 ? "playback/play-href" : "playback/play-item-href"
+            _ = try? await device.sendRequest(endpoint: path, method: "POST", body: ["href": href])
+        }
     }
 }
 
