@@ -6,7 +6,7 @@ struct ChangelogsView: View {
     @Environment(\.colorScheme) private var colorScheme: ColorScheme
     @Environment(\.openURL) private var openURL: OpenURLAction
 
-    private static let changelogs: [Changelog] = [.beta2700, .v400, .v311, .v310, .v303, .v302, .v301, .v300]
+    private static let changelogs: [Changelog] = [.s2700, .v400, .v311, .v310, .v303, .v302, .v301, .v300]
 
     @State private var selectedChangelog: Changelog? = nil
 
@@ -281,26 +281,29 @@ struct Changelog: Hashable, Identifiable {
 // MARK: - Changelogs are HERE
 
 extension Changelog {
-    /// Beta 27.0
-    static var beta2700: Changelog {
-        var temp = Changelog(version: "Beta 27", authors: ["DudeBeast01", "Claude", "Deepseek V4.1 Flash (Opencode", "SubQ Savant 1.4 (Opencode)"])
+    /// 27.0
+    static var s2700: Changelog {
+        var temp = Changelog(version: "27.0", authors: ["DudeBeast01", "Claude", "Deepseek V4.1 Flash (Opencode", "SubQ Savant 1.4 (Opencode)"])
         temp = temp
             .setChanges(additions: [
                 "A Home screen, which the app now opens to, with Recently Played, your station, radio, Heavy Rotation and recommendations played through Cider",
                 "Library, Home and Search tabs",
                 "Search Apple Music for songs, albums, artists and playlists, with recent searches",
                 "Songs and Artists in the Library, including an artist's albums",
-                "Apple's own Now Playing player on the Lock Screen and Dynamic Island, with a seek bar",
+                "Apple's own Now Playing player on the Lock Screen and Dynamic Island.",
                 "A setting to turn Live Activities off or choose their style",
-                "A mini player in Liquid Glass that joins the tab bar when you scroll down",
+                "A miniplayer",
                 "Home Screen, Lock Screen and StandBy widgets: Now Playing, Quick Controls and Devices",
                 "Control Center buttons for volume and switching the widget device",
                 "A sleep timer in the player",
                 "A close button in the player, and swipe down from the top to close it",
-                "An optional Face ID or passcode lock",
+                "An optional Face ID/Touch ID/Passcode lock",
                 "squirkle://play links to play music from Shortcuts and other apps",
                 "The new device prompt shows the computer's operating system icon",
-                "All new Squirkle Connect name, logo and app icon"
+                "All new Squirkle Connect name, logo and app icon",
+				"Widgets have been added",
+				"Apple Music Radio has been added",
+				"Version numbers now go by year, 27.x, 28.x, etc"
             ], modifications: [
                 "The Squirkle card Live Activity is now a media player with artwork, progress, previous, play/pause and next",
                 "Manage Devices is now a button in the top corner instead of the first screen",
@@ -309,16 +312,18 @@ extension Changelog {
                 "Home rows load at the same time, artwork is cached and there is less background work",
                 "Links for reporting issues now go to the Squirkle Connect GitHub",
                 "Squirkle Connect installs as its own app, so devices need to be paired again",
+				"Other small modifications to improve the app",
                 "Fix: Cider 4 and older versions are detected correctly",
                 "Fix: Unexpected replies from Cider no longer crash the app",
                 "Fix: The prompt after scanning or entering a device waits for the scanner to close",
-                "Fix: The device list updates as soon as devices change"
+                "Fix: The device list updates as soon as devices change",
+				"Fix: Lyrics have been patched from a bug in Cider Remote 4.0.0"
             ], removals: [
                 "The Load 10 more button, replaced by automatic loading",
                 "The Review and Share buttons for the original App Store app",
                 "Cider branding, as this is an unofficial fork not owned by Cider Collective"
             ])
-        temp = temp.setNotes(headerNote: "Squirkle Connect Beta 27 is an unofficial fork of Cider Remote, with a new Home screen, widgets and more")
+        temp = temp.setNotes(headerNote: "Squirkle Connect 27.0 is an unofficial fork of Cider Remote, with a new Home screen, widgets and more")
         return temp
     }
 
