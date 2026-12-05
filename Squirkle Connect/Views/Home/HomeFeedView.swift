@@ -34,8 +34,6 @@ struct HomeFeedView: View {
                 } message: {
                     Text("Cider on \(device.friendlyName) didn't accept that item.")
                 }
-        } header: {
-            Text("Listen on \(device.friendlyName)")
         }
 
         ForEach(shelves) { shelf in

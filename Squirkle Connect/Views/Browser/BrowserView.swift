@@ -6,6 +6,8 @@ struct BrowserView: View {
     @Environment(\.dismiss) private var dismiss: DismissAction
 
     let device: Device
+    /// When embedded in another navigation stack, skip the wrapper and close button
+    var embedded: Bool = false
 
     @State private var isLoading: Bool = true
     @State private var isLoadingMore: Bool = false
@@ -42,82 +44,92 @@ struct BrowserView: View {
     }
 
     var library: some View {
-        NavigationStack {
-            ScrollView(.vertical) {
-                tabs
-                Divider()
-
-                LazyVGrid(columns: columns, alignment: .center) {
-                    ForEach(self.elms) { elm in
-                        NavigationLink(value: elm) {
-                            switch elm {
-                                case .album(let a):
-                                    LibraryRow(from: a)
-                                case .playlist(let p):
-                                    LibraryRow(from: p)
-                                default:
-                                    EmptyView()
+        Group {
+            if embedded {
+                libraryContent
+            } else {
+                NavigationStack {
+                    libraryContent
+                        .navigationTitle(Text("Recently Added"))
+                        .navigationBarTitleDisplayMode(.large)
+                        .toolbar {
+                            ToolbarItem(placement: .cancellationAction) {
+                                Button {
+                                    dismiss()
+                                } label: {
+                                    Image(systemName: "xmark")
+                                        .foregroundStyle(UserDevice.shared.isBeta ? Color(uiColor: UIColor.label) : Color.cider)
+                                }
                             }
-
                         }
-                        .buttonStyle(PlainButtonStyle())
-                    }
                 }
-
-                Button {
-                    self.isLoadingMore = true
-
-                    Task {
-                        defer { self.isLoadingMore = false }
-                        self.elms.append(contentsOf: await self.getLibrary(offset: offset))
-                        offset += 10
-                    }
-                } label: {
-                    if #available(iOS 26.0, *) {
-                        Text("Load 10 more")
-                            .padding(.vertical, 10.0)
-                            .padding(.horizontal, 25.0)
-                            .glassEffect(.regular.interactive())
-                    } else {
-                        Text("Load 10 more")
-                            .foregroundStyle(Color.cider)
-                            .padding(.vertical, 10.0)
-                            .padding(.horizontal, 25.0)
-                            .background(Material.ultraThin)
-                            .clipShape(RoundedRectangle(cornerRadius: 7.0))
-                    }
-                }
-                .disabled(self.isLoadingMore)
-                .padding(.top, 15.0)
-                .padding(.bottom, 5.0)
-            }
-            .navigationTitle(Text("Recently Added"))
-            .navigationBarTitleDisplayMode(.large)
-            .navigationDestination(for: LibraryElement.self) { elm in
-                ZStack {
-                    switch elm {
-                        case .album(let a):
-                            LibraryAlbumView(a)
-                        case .playlist(let p):
-                            LibraryPlaylistView(p)
-                        case .tab(let t):
-                            BrowserTabView(t)
-                    }
-                }
-                .environmentObject(device)
-            }
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button {
-                        dismiss()
-                    } label: {
-                        Image(systemName: "xmark")
-                            .foregroundStyle(UserDevice.shared.isBeta ? Color(uiColor: UIColor.label) : Color.cider)
-                    }
-                }
+                .tint(Color.cider)
             }
         }
-        .tint(Color.cider)
+    }
+
+    private var libraryContent: some View {
+        ScrollView(.vertical) {
+            tabs
+            Divider()
+
+            LazyVGrid(columns: columns, alignment: .center) {
+                ForEach(self.elms) { elm in
+                    NavigationLink(value: elm) {
+                        switch elm {
+                            case .album(let a):
+                                LibraryRow(from: a)
+                            case .playlist(let p):
+                                LibraryRow(from: p)
+                            default:
+                                EmptyView()
+                        }
+
+                    }
+                    .buttonStyle(PlainButtonStyle())
+                }
+            }
+
+            Button {
+                self.isLoadingMore = true
+
+                Task {
+                    defer { self.isLoadingMore = false }
+                    self.elms.append(contentsOf: await self.getLibrary(offset: offset))
+                    offset += 10
+                }
+            } label: {
+                if #available(iOS 26.0, *) {
+                    Text("Load 10 more")
+                        .padding(.vertical, 10.0)
+                        .padding(.horizontal, 25.0)
+                        .glassEffect(.regular.interactive())
+                } else {
+                    Text("Load 10 more")
+                        .foregroundStyle(Color.cider)
+                        .padding(.vertical, 10.0)
+                        .padding(.horizontal, 25.0)
+                        .background(Material.ultraThin)
+                        .clipShape(RoundedRectangle(cornerRadius: 7.0))
+                }
+            }
+            .disabled(self.isLoadingMore)
+            .padding(.top, 15.0)
+            .padding(.bottom, 5.0)
+        }
+        .navigationDestination(for: LibraryElement.self) { elm in
+            ZStack {
+                switch elm {
+                    case .album(let a):
+                        LibraryAlbumView(a)
+                    case .playlist(let p):
+                        LibraryPlaylistView(p)
+                    case .tab(let t):
+                        BrowserTabView(t)
+                }
+            }
+            .environmentObject(device)
+        }
     }
 
     @ViewBuilder
