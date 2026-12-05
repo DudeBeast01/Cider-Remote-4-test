@@ -8,10 +8,15 @@
 import SwiftUI
 
 struct ContentView: View {
+    @Environment(\.scenePhase) private var scenePhase
+
     @State private var showingSettings = false
     @StateObject private var prompt: AppPrompt = .shared
 
     @State private var updatePopup: Bool = false
+
+    @AppStorage("requireBiometricLock") private var requireBiometricLock: Bool = false
+    @State private var isUnlocked: Bool = false
 
     private var isGlass: Bool {
         if #available(iOS 26.0, *) {
@@ -53,6 +58,14 @@ struct ContentView: View {
                     UpdatePromptView()
                 }
             }
+
+            if requireBiometricLock && !isUnlocked {
+                LockScreenView {
+                    isUnlocked = true
+                }
+                .transition(.opacity)
+                .zIndex(10)
+            }
         }
         .sheet(isPresented: $showingSettings) {
             SettingsView()
@@ -86,6 +99,12 @@ struct ContentView: View {
         }
         .onOpenURL { url in
             self.handle(url)
+        }
+        .onChange(of: scenePhase) { _, newValue in
+            if newValue != .active {
+                isUnlocked = false
+                showingSettings = false
+            }
         }
     }
 

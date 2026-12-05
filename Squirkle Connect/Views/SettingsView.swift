@@ -9,6 +9,7 @@ struct SettingsView: View {
     // advanced
     @AppStorage("alwaysOn") private var alwaysOn: Bool = false
     @AppStorage("alertLiveActivity") private var alertLiveActivity: Bool = false
+    @AppStorage("requireBiometricLock") private var requireBiometricLock: Bool = false
 
     // devices
     @AppStorage("deviceDetails") private var deviceDetails: Bool = false
@@ -32,6 +33,8 @@ struct SettingsView: View {
 
                 Section(header: Text("Advanced")) {
                     Toggle("Always-on Immersive", isOn: $alwaysOn)
+
+                    Toggle("Require Face ID", isOn: $requireBiometricLock)
 
                     Toggle(isOn: $alertLiveActivity) {
                         HStack(spacing: 8.0) {
