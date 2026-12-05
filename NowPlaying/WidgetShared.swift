@@ -8,10 +8,6 @@ extension UserDefaults {
     }
 }
 
-extension Color {
-    static let cider = Color("CiderColor")
-}
-
 enum ConnectionMethod: String, Codable {
     case lan
     case tunnel
