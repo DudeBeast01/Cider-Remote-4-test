@@ -69,7 +69,9 @@ struct BrowserTabView: View {
     private var grid: some View {
         LazyVGrid(columns: columns, alignment: .center) {
             ForEach(self.elms) { elm in
-                NavigationLink(value: elm) {
+                NavigationLink {
+                    destination(for: elm)
+                } label: {
                     switch elm {
                         case .album(let a):
                             LibraryRow(from: a)
@@ -114,7 +116,10 @@ struct BrowserTabView: View {
         LazyVStack(spacing: 0) {
             ForEach(self.elms) { elm in
                 if case .artist(let artist) = elm {
-                    NavigationLink(value: elm) {
+                    NavigationLink {
+                        LibraryArtistView(artist: artist)
+                            .environmentObject(device)
+                    } label: {
                         HStack(spacing: 12) {
                             AsyncImage(url: URL(string: artist.artwork)) { image in
                                 image
@@ -144,6 +149,25 @@ struct BrowserTabView: View {
             }
         }
         .padding(.horizontal)
+    }
+
+    @ViewBuilder
+    private func destination(for elm: LibraryElement) -> some View {
+        Group {
+            switch elm {
+                case .album(let a):
+                    LibraryAlbumView(a)
+                case .playlist(let p):
+                    LibraryPlaylistView(p)
+                case .artist(let a):
+                    LibraryArtistView(artist: a)
+                case .tab(let t):
+                    BrowserTabView(t)
+                case .song(_):
+                    EmptyView()
+            }
+        }
+        .environmentObject(device)
     }
 
     private func loadMoreIfNeeded(_ elm: LibraryElement) {

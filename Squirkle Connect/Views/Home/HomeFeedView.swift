@@ -19,39 +19,45 @@ struct HomeFeedView: View {
     }
 
     var body: some View {
-        Section {
-            // The container stays put while its content changes. With the task on
-            // `status` itself, showing the spinner could cancel the load.
-            VStack {
-                status
-            }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .task(id: loadKey) {
-                    await load()
-                }
-                .alert("Couldn't Play", isPresented: $playFailed) {
-                    Button("OK", role: .cancel) {}
-                } message: {
-                    Text("Cider on \(device.friendlyName) didn't accept that item.")
-                }
-        }
-
-        ForEach(shelves) { shelf in
-            Section {
-                ScrollView(.horizontal, showsIndicators: false) {
-                    LazyHStack(alignment: .top, spacing: 12) {
-                        ForEach(shelf.items) { item in
-                            tile(item)
-                        }
+        Group {
+            // Only show the status row when there is something to say. An empty
+            // status used to leave a blank white row above the first shelf.
+            if !device.isActive || shelves.isEmpty {
+                Section {
+                    // The container stays put while its content changes. With the task on
+                    // `status` itself, showing the spinner could cancel the load.
+                    VStack {
+                        status
                     }
-                    .padding(.horizontal)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .alert("Couldn't Play", isPresented: $playFailed) {
+                        Button("OK", role: .cancel) {}
+                    } message: {
+                        Text("Cider on \(device.friendlyName) didn't accept that item.")
+                    }
                 }
-                .listRowInsets(EdgeInsets())
-                .listRowBackground(Color.clear)
-            } header: {
-                Text(shelf.title)
             }
-            .disabled(!device.isActive)
+
+            ForEach(shelves) { shelf in
+                Section {
+                    ScrollView(.horizontal, showsIndicators: false) {
+                        LazyHStack(alignment: .top, spacing: 12) {
+                            ForEach(shelf.items) { item in
+                                tile(item)
+                            }
+                        }
+                        .padding(.horizontal)
+                    }
+                    .listRowInsets(EdgeInsets())
+                    .listRowBackground(Color.clear)
+                } header: {
+                    Text(shelf.title)
+                }
+                .disabled(!device.isActive)
+            }
+        }
+        .task(id: loadKey) {
+            await load()
         }
     }
 

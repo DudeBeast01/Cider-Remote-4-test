@@ -23,8 +23,10 @@ struct DevicesView: View {
     @State private var isSendingToCider = false
     @State private var sendResultAlert: SendResultAlert? = nil
 
+    @ObservedObject private var deviceManager: DeviceManager = .shared
+
     private var devices: [Device] {
-        DeviceManager.shared.devices
+        deviceManager.devices
     }
 
     var body: some View {

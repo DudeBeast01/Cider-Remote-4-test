@@ -28,18 +28,9 @@ struct ContentView: View {
 
     var body: some View {
         ZStack {
-            NavigationStack {
-                HomeView()
-                    .toolbar {
-                        ToolbarItem(placement: .navigationBarLeading) {
-                            Button {
-                                self.showingSettings.toggle()
-                            } label: {
-                                Image(systemName: "gear")
-                            }
-                        }
-                    }
-            }
+            HomeView(onSettings: {
+                self.showingSettings.toggle()
+            })
 
             if !isGlass {
                 if AppPrompt.shared.showingPrompt == .newDevice {

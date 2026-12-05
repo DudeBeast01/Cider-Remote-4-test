@@ -2,6 +2,9 @@ import SwiftUI
 
 /// Landing screen: music, library and search for the paired Cider
 struct HomeView: View {
+    /// Opens the app settings sheet, owned by `ContentView`
+    var onSettings: () -> Void = {}
+
     @ObservedObject private var deviceManager: DeviceManager = .shared
 
     @AppStorage("refreshInterval") private var refreshInterval: Double = 10.0
@@ -35,36 +38,15 @@ struct HomeView: View {
         }
     }
 
-    private var navigationTitleText: String {
-        switch selectedTab {
-            case .home:
-                return greeting
-            case .library:
-                return "Library"
-            case .search:
-                return "Search"
-        }
-    }
-
     var body: some View {
         Group {
             if let homeDevice {
                 tabs(homeDevice)
             } else {
-                emptyDevices
+                emptyDevicesStack
             }
         }
-        .navigationTitle(navigationTitleText)
-        .toolbar {
-            ToolbarItem(placement: .topBarTrailing) {
-                NavigationLink {
-                    DevicesView()
-                } label: {
-                    Image(systemName: "desktopcomputer")
-                }
-            }
-        }
-        .navigationDestination(item: $viewingDevice) { device in
+        .fullScreenCover(item: $viewingDevice) { device in
             MusicPlayerView(device: device)
                 .tint(Color.cider)
         }
@@ -84,41 +66,69 @@ struct HomeView: View {
     private func tabs(_ device: Device) -> some View {
         TabView(selection: $selectedTab) {
             Tab("Library", systemImage: "play.square.stack", value: HomeTab.library) {
-                tabContent(device) {
+                tabStack(device, title: "Library") {
                     BrowserView(device: device, embedded: true)
                 }
             }
 
             Tab("Home", systemImage: "house", value: HomeTab.home) {
-                tabContent(device) {
+                tabStack(device, title: greeting) {
                     homeTab(device)
                 }
             }
 
             Tab("Search", systemImage: "magnifyingglass", value: HomeTab.search) {
-                tabContent(device) {
+                tabStack(device, title: "Search") {
                     SongSearchView(device: device)
                 }
             }
         }
         .tint(.blue)
         .sensoryFeedback(.selection, trigger: selectedTab)
-        .modifier(TabBarMiniPlayer(device: device) {
-            viewingDevice = device
-        })
     }
 
-    /// The mini player rides in the tab bar accessory on iOS 26, and above the
-    /// tab bar as a safe area inset on earlier versions.
+    /// Every tab owns its navigation stack so pushed screens keep the tab bar,
+    /// and the mini player stays docked above it on every depth.
     @ViewBuilder
-    private func tabContent<Content: View>(_ device: Device, @ViewBuilder content: () -> Content) -> some View {
-        if #available(iOS 26.0, *) {
+    private func tabStack<Content: View>(_ device: Device, title: String, @ViewBuilder content: () -> Content) -> some View {
+        NavigationStack {
             content()
-        } else {
-            content()
-                .safeAreaInset(edge: .bottom) {
-                    MiniPlayerView(device: device) {
-                        viewingDevice = device
+                .navigationTitle(title)
+                .toolbar {
+                    ToolbarItem(placement: .topBarLeading) {
+                        Button {
+                            onSettings()
+                        } label: {
+                            Image(systemName: "gear")
+                        }
+                    }
+                    ToolbarItem(placement: .topBarTrailing) {
+                        NavigationLink {
+                            DevicesView()
+                        } label: {
+                            Image(systemName: "desktopcomputer")
+                        }
+                    }
+                }
+        }
+        .safeAreaInset(edge: .bottom) {
+            MiniPlayerView(device: device) {
+                viewingDevice = device
+            }
+        }
+    }
+
+    private var emptyDevicesStack: some View {
+        NavigationStack {
+            emptyDevices
+                .navigationTitle("Home")
+                .toolbar {
+                    ToolbarItem(placement: .topBarLeading) {
+                        Button {
+                            onSettings()
+                        } label: {
+                            Image(systemName: "gear")
+                        }
                     }
                 }
         }
@@ -167,23 +177,6 @@ struct HomeView: View {
         feedReloadToken += 1
         for device in deviceManager.devices {
             await deviceManager.checkDeviceActivity(device)
-        }
-    }
-}
-
-/// Puts the mini player in the tab bar accessory on iOS 26
-private struct TabBarMiniPlayer: ViewModifier {
-    let device: Device
-    let onOpen: () -> Void
-
-    func body(content: Content) -> some View {
-        if #available(iOS 26.0, *) {
-            content
-                .tabViewBottomAccessory {
-                    MiniPlayerView(device: device, onOpen: onOpen)
-                }
-        } else {
-            content
         }
     }
 }

@@ -36,7 +36,10 @@ struct LibraryArtistView: View {
                 ScrollView(.vertical) {
                     LazyVGrid(columns: columns, alignment: .center) {
                         ForEach(albums) { album in
-                            NavigationLink(value: LibraryElement.album(album)) {
+                            NavigationLink {
+                                LibraryAlbumView(album)
+                                    .environmentObject(device)
+                            } label: {
                                 LibraryRow(from: album)
                             }
                             .buttonStyle(PlainButtonStyle())

@@ -85,8 +85,11 @@ struct AddDeviceView: View {
 
                 Button {
 					if let fetched = self.fetchDevices(from: jsonTxt) {
-						fetchAction(fetched)
-						isShowingScanner = false
+                        isShowingScanner = false
+                        // Let this sheet finish dismissing before showing the next prompt
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) {
+                            fetchAction(fetched)
+                        }
 					}
                 } label: {
                     Text(String("Fetch device"))
@@ -105,13 +108,21 @@ struct AddDeviceView: View {
         }
         .onChange(of: scannedCode) { _, newValue in
 			if let code = newValue, let fetched = self.fetchDevices(from: code) {
-				fetchAction(fetched)
                 isShowingScanner = false
+                // Let this sheet finish dismissing before showing the next prompt
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) {
+                    fetchAction(fetched)
+                }
             }
         }
     }
 
 	private func useScanner() async {
+		#if targetEnvironment(simulator)
+		// Simulators have no camera, but they still need the manual JSON entry
+		isShowingScanner = true
+		return
+		#else
 		let status = AVCaptureDevice.authorizationStatus(for: .video)
 		var isAuthorized = status == .authorized
 
@@ -128,6 +139,7 @@ struct AddDeviceView: View {
 				AppPrompt.shared.showingPrompt = .accesCamera
 			}
 		}
+		#endif
 	}
 
 	private func sendAuth(authRequest: AuthRequest = .remoteRequest) async throws -> Any {

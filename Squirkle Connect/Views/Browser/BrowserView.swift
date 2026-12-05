@@ -76,7 +76,9 @@ struct BrowserView: View {
 
             LazyVGrid(columns: columns, alignment: .center) {
                 ForEach(self.elms) { elm in
-                    NavigationLink(value: elm) {
+                    NavigationLink {
+                        destination(for: elm)
+                    } label: {
                         switch elm {
                             case .album(let a):
                                 LibraryRow(from: a)
@@ -103,30 +105,35 @@ struct BrowserView: View {
                     .padding(.vertical, 15.0)
             }
         }
-        .navigationDestination(for: LibraryElement.self) { elm in
-            ZStack {
-                switch elm {
-                    case .album(let a):
-                        LibraryAlbumView(a)
-                    case .playlist(let p):
-                        LibraryPlaylistView(p)
-                    case .tab(let t):
-                        BrowserTabView(t)
-                    case .artist(let a):
-                        LibraryArtistView(artist: a)
-                    case .song(_):
-                        EmptyView()
-                }
+    }
+
+    @ViewBuilder
+    private func destination(for elm: LibraryElement) -> some View {
+        Group {
+            switch elm {
+                case .album(let a):
+                    LibraryAlbumView(a)
+                case .playlist(let p):
+                    LibraryPlaylistView(p)
+                case .tab(let t):
+                    BrowserTabView(t)
+                case .artist(let a):
+                    LibraryArtistView(artist: a)
+                case .song(_):
+                    EmptyView()
             }
-            .environmentObject(device)
         }
+        .environmentObject(device)
     }
 
     @ViewBuilder
     private var tabs: some View {
         ForEach(BrowserTab.allCases) { tab in
             Divider()
-            NavigationLink(value: LibraryElement.tab(tab)) {
+            NavigationLink {
+                BrowserTabView(tab)
+                    .environmentObject(device)
+            } label: {
                 ZStack(alignment: .leading) {
                     tab.view
                         .padding(.leading)

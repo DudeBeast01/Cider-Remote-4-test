@@ -73,22 +73,20 @@ struct MiniPlayerView: View {
                 }
                 .contentShape(Rectangle())
                 .onTapGesture(perform: onOpen)
+                .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+                .padding(.horizontal, 8)
+                .padding(.bottom, 4)
             }
         }
-        .task(id: device.isActive) {
-            await poll()
-        }
-    }
-
-    private func poll() async {
-        guard device.isActive else {
-            track = nil
-            return
-        }
-
-        while !Task.isCancelled {
-            await refresh()
-            try? await Task.sleep(for: .seconds(4))
+        .task {
+            while !Task.isCancelled {
+                if device.isActive {
+                    await refresh()
+                } else {
+                    track = nil
+                }
+                try? await Task.sleep(for: .seconds(4))
+            }
         }
     }
 
@@ -109,9 +107,16 @@ struct MiniPlayerView: View {
             print("[MiniPlayer] now-playing: \(error)")
         }
 
-        if let result = try? await device.sendRequest(endpoint: "playback/is-playing", method: "GET"),
-           let playing = result as? [String: Any],
-           let state = playing["is_playing"] as? Int {
+        if device.useV2 {
+            // v2 has no playback/is-playing; the state endpoint is the equivalent
+            if let result = try? await device.sendRequest(endpoint: "playback/state", method: "GET"),
+               let playing = result as? [String: Any],
+               let state = playing["state"] as? String {
+                isPlaying = state == "playing"
+            }
+        } else if let result = try? await device.sendRequest(endpoint: "playback/is-playing", method: "GET"),
+                  let playing = result as? [String: Any],
+                  let state = playing["is_playing"] as? Int {
             isPlaying = state == 1
         }
     }
@@ -122,8 +127,9 @@ struct MiniPlayerView: View {
         defer { isBusy = false }
 
         do {
-            _ = try await device.sendRequest(endpoint: "playback/playpause", method: "POST")
-            isPlaying.toggle()
+            let path = device.useV2 ? "playback/toggle" : "playback/playpause"
+            _ = try await device.sendRequest(endpoint: path, method: "POST")
+            await refresh()
         } catch {
             print("[MiniPlayer] playpause: \(error)")
         }
@@ -159,8 +165,8 @@ struct MiniTrack: Equatable {
         self.id = playParams?["id"] as? String ?? title
         self.title = title
         self.artist = info["artistName"] as? String ?? ""
-        self.position = info["currentPlaybackTime"] as? Double ?? 0
-        self.duration = (info["durationInMillis"] as? Double ?? 0) / 1000
+        self.position = Self.number(info["currentPlaybackTime"])
+        self.duration = Self.number(info["durationInMillis"]) / 1000
 
         if let artwork = info["artwork"] as? [String: Any],
            let url = artwork["url"] as? String {
@@ -171,5 +177,14 @@ struct MiniTrack: Equatable {
         } else {
             self.artworkURL = nil
         }
+    }
+
+    /// Cider returns some numbers as integers and others as doubles
+    private static func number(_ value: Any?) -> Double {
+        if let value = value as? Double { return value }
+        if let value = value as? Int { return Double(value) }
+        if let value = value as? NSNumber { return value.doubleValue }
+        if let value = value as? String, let parsed = Double(value) { return parsed }
+        return 0
     }
 }
