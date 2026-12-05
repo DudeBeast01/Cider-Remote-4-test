@@ -1,5 +1,5 @@
 > [!WARNING]
-> This app has been vibe coded using AI: Claude by Anthropic, and models from OpenCode. Expect bugs, and use it at your own risk.
+> This app has been vibe coded (coded with AI): Claude by Anthropic, and models from OpenCode and OpenServer. Use at your own risk.
 
 > [!IMPORTANT]
 > This app may be taken down by the request of Cider Collective.
@@ -12,6 +12,8 @@
 Squirkle Connect is an iPhone and iPad remote for [Cider](https://cider.sh/), the Apple Music client for computers. Pair it once by scanning a QR code, then browse and control your music from your phone while it plays on your computer.
 
 It is a personal fork of [Cider Remote](https://github.com/ciderapp/Cider-Remote), made with AI assistance. It is not an official Cider or Apple app.
+>[!NOTICE]
+>To install you must use a program like Sideloady on another device, or on iOS Altstore, Sidestore, LiveContainer, etc.
 
 ## What this fork adds
 
