@@ -147,9 +147,25 @@ struct FriendlyNamePromptView: View {
     @State private var friendlyName: String = ""
 
     var prompt: Prompt {
-        return .init(symbol: "windows", "mac", "linux", title: "Add new device?", view: AnyView(self.fields), actionLabel: "OK", action: {
+        return .init(symbol: "desktopcomputer", image: self.osImage, title: "Add new device?", view: AnyView(self.fields), actionLabel: "OK", action: {
             self.addNewDevice(withName: friendlyName)
         })
+    }
+
+    /// The scanned Cider's OS icon, when the QR code told us which one it is
+    private var osImage: Image? {
+        guard let os = DeviceManager.shared.connectionInfo?.initialData.os else { return nil }
+
+        switch os {
+            case .windows:
+                return Image("Windows")
+            case .macos:
+                return Image("macOS")
+            case .linux:
+                return Image("Linux")
+            default:
+                return nil
+        }
     }
 
     var body: some View {

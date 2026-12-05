@@ -5,6 +5,8 @@ import SwiftUI
 /// A full-screen Cider prompt
 struct Prompt {
     private let symbol: String
+    /// An artwork asset (e.g. the scanned Cider's OS icon) shown instead of the SF Symbol
+    private let symbolImage: Image?
     private let title: String
     @ViewBuilder private let content: AnyView
     private let actionLabel: String
@@ -12,8 +14,9 @@ struct Prompt {
 
     private var showCancel: Bool = true
 
-    init(symbol: String, title: String, view: AnyView, actionLabel: String, action: @escaping () -> Void) {
+    init(symbol: String, image: Image? = nil, title: String, view: AnyView, actionLabel: String, action: @escaping () -> Void) {
         self.symbol = symbol
+        self.symbolImage = image
         self.title = title
         self.content = view
         self.actionLabel = actionLabel
@@ -30,9 +33,16 @@ struct Prompt {
     func view(dismiss: @escaping () -> Void) -> some View {
         VStack(spacing: 24) {
             VStack(spacing: 8) {
-                Image(systemName: self.symbol)
-                    .font(.system(size: 50))
-                    .foregroundStyle(Color.cider)
+                if let symbolImage = self.symbolImage {
+                    symbolImage
+                        .resizable()
+                        .scaledToFit()
+                        .frame(width: 50, height: 50)
+                } else {
+                    Image(systemName: self.symbol)
+                        .font(.system(size: 50))
+                        .foregroundStyle(Color.cider)
+                }
 
                 Text(self.title)
                     .font(.title2.bold())
