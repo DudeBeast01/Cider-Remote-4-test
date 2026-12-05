@@ -521,6 +521,21 @@ struct MusicPlayerView: View {
     private var navigationActions: some View {
         HStack {
             Button {
+                dismiss()
+            } label: {
+                Image(systemName: "xmark")
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: 20, height: 20)
+                    .foregroundColor(Color.white.opacity(0.5))
+            }
+            .buttonStyle(.plain)
+            .padding(7.5)
+            .accessibilityLabel("Close player")
+
+            Spacer()
+
+            Button {
                 withAnimation(.easeOut.speed(1.3)) {
                     self.showingLyrics.toggle()
                 }
