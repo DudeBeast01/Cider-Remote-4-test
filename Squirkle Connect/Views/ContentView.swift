@@ -108,7 +108,7 @@ struct UpdatePromptView: View {
     }
 
     var txt: some View {
-        Text("Welcome to Squirkle Connect Beta v4.0.0. Please remember to report bugs and issues through GitHub issues. Cheers, Lumaa")
+        Text("Welcome to Squirkle Connect Beta 27.")
             .font(.subheadline)
             .multilineTextAlignment(.leading)
             .padding(.horizontal)
@@ -147,7 +147,7 @@ struct FriendlyNamePromptView: View {
     @State private var friendlyName: String = ""
 
     var prompt: Prompt {
-        return .init(symbol: "desktopcomputer", title: "New Device Found", view: AnyView(self.fields), actionLabel: "OK", action: {
+        return .init(symbol: "windows", "mac", "linux", title: "Add new device?", view: AnyView(self.fields), actionLabel: "OK", action: {
             self.addNewDevice(withName: friendlyName)
         })
     }
