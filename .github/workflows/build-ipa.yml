@@ -5,6 +5,9 @@ on:
     branches: [v4, main]
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   build:
     name: Build Unsigned iOS IPA
