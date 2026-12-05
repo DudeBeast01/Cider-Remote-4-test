@@ -6,7 +6,7 @@ struct ChangelogsView: View {
     @Environment(\.colorScheme) private var colorScheme: ColorScheme
     @Environment(\.openURL) private var openURL: OpenURLAction
 
-    private static let changelogs: [Changelog] = [.v400, .v311, .v310, .v303, .v302, .v301, .v300]
+    private static let changelogs: [Changelog] = [.v410, .v400, .v311, .v310, .v303, .v302, .v301, .v300]
 
     @State private var selectedChangelog: Changelog? = nil
 
@@ -281,6 +281,24 @@ struct Changelog: Hashable, Identifiable {
 // MARK: - Changelogs are HERE
 
 extension Changelog {
+    /// Remote 4.0.0
+    static var v400: Changelog {
+        var temp = Changelog(version: "Beta 27", authors: ["DudeBeast01"])
+        temp = temp
+            .setChanges(additions: [
+				"A homescreen to be improved on in later builds",
+				"All new branding. as this is an unofficial fork on Cider Remote, aimed to improve the app",
+				"Live activities that let you see the current timestamp, play, pause and skip songs, with album covers, from the dynamic island, control centre, and lock screen"
+            ], modifications: [
+               "Lyrics now should change when a song changes"
+            ], removals: [
+                "Cider branding, as this is an unofficial fork, which is not owned by Cider Collective"
+            ])
+        temp = temp.setNotes(headerNote: "Squirkle Connect v4.0.0 is full redesign of the app and goes along with Cider 4's new logistic")
+        return temp
+    }
+
+	extension Changelog {
     /// Remote 4.0.0
     static var v400: Changelog {
         var temp = Changelog(version: "4.0.0", authors: ["Lumaa", "Deadfrost"], commits: "41dc79a...v4")
