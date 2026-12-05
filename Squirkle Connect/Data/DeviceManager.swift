@@ -47,7 +47,8 @@ class DeviceManager: ObservableObject {
 
     func checkDeviceActivity(_ device: Device) async {
         await MainActor.run {
-            device.client = CiderClient(device: device)
+            // Publishing redraws every view of the device, so only do it when needed
+            if device.client == nil { device.client = CiderClient(device: device) }
             device.isRefreshing = true
         }
 
@@ -67,11 +68,12 @@ class DeviceManager: ObservableObject {
         if let activity = try? await URLSession.shared.data(for: request),
            let httpurl: HTTPURLResponse = activity.1 as? HTTPURLResponse {
             await MainActor.run {
-                device.isActive = httpurl.statusCode == 200
+                let online = httpurl.statusCode == 200
+                if device.isActive != online { device.isActive = online }
             }
         } else {
             await MainActor.run {
-                device.isActive = false
+                if device.isActive { device.isActive = false }
             }
         }
     }

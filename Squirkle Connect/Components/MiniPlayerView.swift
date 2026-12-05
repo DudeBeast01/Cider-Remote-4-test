@@ -1,151 +1,158 @@
 import SwiftUI
+import Combine
 
-/// Compact now-playing bar for the paired Cider, shown above the tab bar
-struct MiniPlayerView: View {
-    @ObservedObject var device: Device
-    /// Called when the bar is tapped
-    let onOpen: () -> Void
+/// What the mini player shows. Kept outside the view, as iOS rebuilds the view
+/// when it moves between its full and compact places around the tab bar.
+@MainActor
+final class MiniPlayerModel: ObservableObject {
+    @Published private(set) var track: MiniTrack?
+    @Published private(set) var isPlaying: Bool = false
+    @Published private(set) var isBusy: Bool = false
 
-    @State private var track: MiniTrack?
-    @State private var isPlaying: Bool = false
-    @State private var isBusy: Bool = false
+    private var deviceID: UUID?
 
-    var body: some View {
-        Group {
-            if let track, device.isActive {
-                VStack(spacing: 6) {
-                    HStack(spacing: 12) {
-                        AsyncImage(url: track.artworkURL) { image in
-                            image
-                                .resizable()
-                                .scaledToFill()
-                        } placeholder: {
-                            Color.secondary.opacity(0.2)
-                        }
-                        .frame(width: 40, height: 40)
-                        .clipShape(RoundedRectangle(cornerRadius: 8))
-
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(track.title)
-                                .font(.subheadline)
-                                .lineLimit(1)
-                            Text(track.artist)
-                                .font(.caption)
-                                .foregroundStyle(.secondary)
-                                .lineLimit(1)
-                        }
-
-                        Spacer()
-
-                        Button {
-                            Task { await togglePlay() }
-                        } label: {
-                            Image(systemName: isPlaying ? "pause.fill" : "play.fill")
-                                .font(.system(size: 18))
-                                .frame(width: 34, height: 34)
-                        }
-                        .buttonStyle(.plain)
-                        .disabled(isBusy)
-
-                        Button {
-                            Task { await next() }
-                        } label: {
-                            Image(systemName: "forward.fill")
-                                .font(.system(size: 16))
-                                .frame(width: 34, height: 34)
-                        }
-                        .buttonStyle(.plain)
-                        .disabled(isBusy)
-                    }
-                    .padding(.horizontal, 16)
-                    .padding(.top, 8)
-
-                    if track.duration > 0 {
-                        ProgressView(value: min(max(track.position / track.duration, 0), 1))
-                            .progressViewStyle(.linear)
-                            .tint(Color.cider)
-                            .padding(.horizontal, 16)
-                            .padding(.bottom, 6)
-                    } else {
-                        Spacer()
-                            .frame(height: 4)
-                    }
-                }
-                .contentShape(Rectangle())
-                .onTapGesture(perform: onOpen)
-                .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
-                .padding(.horizontal, 8)
-                .padding(.bottom, 4)
-            }
+    func refresh(_ device: Device) async {
+        if deviceID != device.id {
+            deviceID = device.id
+            track = nil
+            isPlaying = false
         }
-        .task {
-            while !Task.isCancelled {
-                if device.isActive {
-                    await refresh()
-                } else {
-                    track = nil
-                }
-                try? await Task.sleep(for: .seconds(4))
-            }
+        guard device.isActive else {
+            if track != nil { track = nil }
+            return
         }
-    }
 
-    @MainActor
-    private func refresh() async {
-        guard device.isActive else { return }
+        var newTrack = track
+        var playing = isPlaying
 
-        do {
-            let data = try await device.sendRequest(endpoint: "playback/now-playing", method: "GET")
-            if let dict = data as? [String: Any] {
-                // v1 nests the track under "info"; v2 returns it directly
-                let info = dict["info"] as? [String: Any] ?? dict
-                if let newTrack = MiniTrack(info: info) {
-                    track = newTrack
-                }
-            }
-        } catch {
-            print("[MiniPlayer] now-playing: \(error)")
+        if let data = try? await device.sendRequest(endpoint: "playback/now-playing"),
+           let dict = data as? [String: Any] {
+            // v1 nests the track under "info"; v2 returns it directly
+            newTrack = MiniTrack(info: dict["info"] as? [String: Any] ?? dict) ?? newTrack
         }
 
         if device.useV2 {
             // v2 has no playback/is-playing; the state endpoint is the equivalent
-            if let result = try? await device.sendRequest(endpoint: "playback/state", method: "GET"),
-               let playing = result as? [String: Any],
-               let state = playing["state"] as? String {
-                isPlaying = state == "playing"
+            if let result = try? await device.sendRequest(endpoint: "playback/state"),
+               let state = (result as? [String: Any])?["state"] as? String {
+                playing = state == "playing"
             }
-        } else if let result = try? await device.sendRequest(endpoint: "playback/is-playing", method: "GET"),
-                  let playing = result as? [String: Any],
-                  let state = playing["is_playing"] as? Int {
-            isPlaying = state == 1
+        } else if let result = try? await device.sendRequest(endpoint: "playback/is-playing"),
+                  let state = (result as? [String: Any])?["is_playing"] as? Int {
+            playing = state == 1
         }
+
+        // The device may have been switched while waiting
+        guard deviceID == device.id, !Task.isCancelled else { return }
+
+        // Only publish real changes, so the bar isn't redrawn for nothing
+        if track != newTrack { track = newTrack }
+        if isPlaying != playing { isPlaying = playing }
     }
 
-    @MainActor
-    private func togglePlay() async {
+    func togglePlay(_ device: Device) async {
+        guard !isBusy else { return }
         isBusy = true
         defer { isBusy = false }
 
-        do {
-            let path = device.useV2 ? "playback/toggle" : "playback/playpause"
-            _ = try await device.sendRequest(endpoint: path, method: "POST")
-            await refresh()
-        } catch {
-            print("[MiniPlayer] playpause: \(error)")
-        }
+        // Show the change straight away; the refresh corrects it if Cider refused
+        isPlaying.toggle()
+        let path = device.useV2 ? "playback/toggle" : "playback/playpause"
+        _ = try? await device.sendRequest(endpoint: path, method: "POST")
+        try? await Task.sleep(for: .milliseconds(300))
+        await refresh(device)
     }
 
-    @MainActor
-    private func next() async {
+    func next(_ device: Device) async {
+        guard !isBusy else { return }
         isBusy = true
         defer { isBusy = false }
 
-        do {
-            _ = try await device.sendRequest(endpoint: "playback/next", method: "POST")
-            await refresh()
-        } catch {
-            print("[MiniPlayer] next: \(error)")
+        _ = try? await device.sendRequest(endpoint: "playback/next", method: "POST")
+        try? await Task.sleep(for: .milliseconds(300))
+        await refresh(device)
+    }
+}
+
+/// Now-playing bar in the tab bar's Liquid Glass accessory. It sits above the tab bar,
+/// and moves in line with it when the tab bar shrinks on scroll.
+struct MiniPlayerView: View {
+    @Environment(\.tabViewBottomAccessoryPlacement) private var placement
+
+    @ObservedObject var device: Device
+    @ObservedObject var model: MiniPlayerModel
+    /// Called when the bar is tapped
+    let onOpen: () -> Void
+
+    private var isInline: Bool { placement == .inline }
+
+    var body: some View {
+        HStack(spacing: isInline ? 8 : 12) {
+            Button(action: onOpen) {
+                HStack(spacing: isInline ? 8 : 12) {
+                    artwork
+
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text(model.track?.title ?? "Not Playing")
+                            .font(isInline ? .footnote.weight(.semibold) : .subheadline.weight(.semibold))
+                        if !isInline {
+                            Text(model.track?.artist ?? device.friendlyName)
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                        }
+                    }
+                    .lineLimit(1)
+
+                    Spacer(minLength: 0)
+                }
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityHint("Opens the player")
+
+            Button {
+                Task { await model.togglePlay(device) }
+            } label: {
+                Image(systemName: model.isPlaying ? "pause.fill" : "play.fill")
+                    .contentTransition(.symbolEffect(.replace))
+                    .frame(width: 34, height: 34)
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(model.isPlaying ? "Pause" : "Play")
+            .disabled(!device.isActive)
+
+            if !isInline {
+                Button {
+                    Task { await model.next(device) }
+                } label: {
+                    Image(systemName: "forward.fill")
+                        .frame(width: 34, height: 34)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Next track")
+                .disabled(!device.isActive)
+            }
         }
+        .padding(.horizontal, isInline ? 8 : 12)
+    }
+
+    private var artwork: some View {
+        let side: CGFloat = isInline ? 26 : 32
+
+        return AsyncImage(url: model.track?.artworkURL) { image in
+            image
+                .resizable()
+                .scaledToFill()
+        } placeholder: {
+            ZStack {
+                Color.secondary.opacity(0.2)
+                Image(systemName: "music.note")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+        }
+        .frame(width: side, height: side)
+        .clipShape(RoundedRectangle(cornerRadius: 6))
     }
 }
 
@@ -155,8 +162,6 @@ struct MiniTrack: Equatable {
     let title: String
     let artist: String
     let artworkURL: URL?
-    let position: Double
-    let duration: Double
 
     init?(info: [String: Any]) {
         guard let title = info["name"] as? String, !title.isEmpty else { return nil }
@@ -165,8 +170,6 @@ struct MiniTrack: Equatable {
         self.id = playParams?["id"] as? String ?? title
         self.title = title
         self.artist = info["artistName"] as? String ?? ""
-        self.position = Self.number(info["currentPlaybackTime"])
-        self.duration = Self.number(info["durationInMillis"]) / 1000
 
         if let artwork = info["artwork"] as? [String: Any],
            let url = artwork["url"] as? String {
@@ -177,14 +180,5 @@ struct MiniTrack: Equatable {
         } else {
             self.artworkURL = nil
         }
-    }
-
-    /// Cider returns some numbers as integers and others as doubles
-    private static func number(_ value: Any?) -> Double {
-        if let value = value as? Double { return value }
-        if let value = value as? Int { return Double(value) }
-        if let value = value as? NSNumber { return value.doubleValue }
-        if let value = value as? String, let parsed = Double(value) { return parsed }
-        return 0
     }
 }

@@ -286,15 +286,37 @@ extension Changelog {
         var temp = Changelog(version: "Beta 27", authors: ["DudeBeast01", "Claude", "Deepseek V4.1 Flash (Opencode", "SubQ Savant 1.4 (Opencode)"])
         temp = temp
             .setChanges(additions: [
-				"A homescreen to be improved on in later builds",
-				"All new branding. as this is an unofficial fork on Cider Remote, aimed to improve the app",
-				"Live activities that let you see the current timestamp, play, pause and skip songs, with album covers, from the dynamic island, control centre, and lock screen"
+                "A Home screen, which the app now opens to, with Recently Played, your station, radio, Heavy Rotation and recommendations played through Cider",
+                "Library, Home and Search tabs",
+                "Search Apple Music for songs, albums, artists and playlists, with recent searches",
+                "Songs and Artists in the Library, including an artist's albums",
+                "A mini player in Liquid Glass that joins the tab bar when you scroll down",
+                "Home Screen, Lock Screen and StandBy widgets: Now Playing, Quick Controls and Devices",
+                "Control Center buttons for volume and switching the widget device",
+                "A sleep timer in the player",
+                "A close button in the player, and swipe down from the top to close it",
+                "An optional Face ID or passcode lock",
+                "squirkle://play links to play music from Shortcuts and other apps",
+                "The new device prompt shows the computer's operating system icon",
+                "All new Squirkle Connect name, logo and app icon"
             ], modifications: [
-               "Lyrics now should change when a song changes"
+                "The Live Activity is now a media player with artwork, progress, previous, play/pause and next",
+                "Manage Devices is now a button in the top corner instead of the first screen",
+                "The Library loads more as you scroll",
+                "The New Device Found prompt is now Add new device?",
+                "Home rows load at the same time, artwork is cached and there is less background work",
+                "Links for reporting issues now go to the Squirkle Connect GitHub",
+                "Squirkle Connect installs as its own app, so devices need to be paired again",
+                "Fix: Cider 4 and older versions are detected correctly",
+                "Fix: Unexpected replies from Cider no longer crash the app",
+                "Fix: The prompt after scanning or entering a device waits for the scanner to close",
+                "Fix: The device list updates as soon as devices change"
             ], removals: [
-                "Cider branding, as this is an unofficial fork, which is not owned by Cider Collective"
+                "The Load 10 more button, replaced by automatic loading",
+                "The Review and Share buttons for the original App Store app",
+                "Cider branding, as this is an unofficial fork not owned by Cider Collective"
             ])
-        temp = temp.setNotes(headerNote: "Squirkle Connect v4.0.0 is full redesign of the app and goes along with Cider 4's new logistic")
+        temp = temp.setNotes(headerNote: "Squirkle Connect Beta 27 is an unofficial fork of Cider Remote, with a new Home screen, widgets and more")
         return temp
     }
 
