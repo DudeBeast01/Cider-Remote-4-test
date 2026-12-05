@@ -92,7 +92,7 @@ struct SettingsView: View {
                     NavigationLink {
                         ContributorsView()
                     } label: {
-                        Text("© Cider Collective 2024-2026")
+                        Text("Original Creators of Cider Remote")
                             .font(.footnote)
                             .foregroundStyle(.secondary)
                     }
