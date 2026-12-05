@@ -61,6 +61,9 @@ struct MusicPlayerView: View {
     @State private var showingQueue: Bool = false
     @State private var showingLibrary: Bool = false
 
+    /// How far the player has been dragged down to be dismissed
+    @State private var dragOffset: CGFloat = 0
+
     // Error
     @State private var errorMessage: String?
 
@@ -80,6 +83,30 @@ struct MusicPlayerView: View {
 
     private var expandedView: Bool {
         return !self.showingQueue && !self.showingLyrics
+    }
+
+    /// Swipe down from the top of the player to close it
+    private var dismissDrag: some Gesture {
+        DragGesture(minimumDistance: 20)
+            .onChanged { value in
+                guard self.expandedView,
+                      value.startLocation.y < 200,
+                      value.translation.height > 0,
+                      abs(value.translation.height) > abs(value.translation.width) else { return }
+
+                self.dragOffset = value.translation.height
+            }
+            .onEnded { _ in
+                let shouldDismiss = self.dragOffset > 120
+
+                withAnimation(.spring(duration: 0.3)) {
+                    self.dragOffset = 0
+                }
+
+                if shouldDismiss {
+                    self.dismiss()
+                }
+            }
     }
 
     private static let horizontalPadding: CGFloat = 20.0
@@ -112,6 +139,8 @@ struct MusicPlayerView: View {
                 self.landscape(userDevice.horizontalOrientation)
             }
         }
+        .offset(y: dragOffset)
+        .simultaneousGesture(self.dismissDrag)
 		.navigationBarBackButtonHidden()
         .fullScreenCover(isPresented: $showingLibrary) {
             BrowserView(device: device)
