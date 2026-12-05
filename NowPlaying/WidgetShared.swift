@@ -24,6 +24,12 @@ struct Device: Identifiable, Codable, Hashable {
     let friendlyName: String
     let connectionMethod: ConnectionMethod
     var isActive: Bool
+    /// Cider version saved by the app, used to pick the API
+    var version: String? = nil
+
+    var useV2: Bool {
+        Int(version?.split(separator: ".").first ?? "") ?? 0 >= 4
+    }
 
     init(id: UUID = UUID(), host: String, token: String, friendlyName: String, connectionMethod: ConnectionMethod = .lan, isActive: Bool = false) {
         self.id = id

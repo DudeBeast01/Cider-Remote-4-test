@@ -19,9 +19,16 @@ struct NowPlayingBundle: WidgetBundle {
 private var Bundle18: some Widget {
     NowPlayingLiveActivity()
 
+    // home screen, lock screen & StandBy
+    NowPlayingHomeWidget()
+    QuickControlsWidget()
+    DeviceStatusWidget()
+
     // control center
     PlayPauseControl()
     TimeTrackControl()
+    VolumeControl()
+    SwitchDeviceControl()
 }
 
 @WidgetBundleBuilder

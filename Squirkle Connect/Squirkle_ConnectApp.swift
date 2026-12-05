@@ -6,12 +6,15 @@
 //
 
 import SwiftUI
+import WidgetKit
 
 @main
 struct Squirkle_ConnectApp: App {
     @UIApplicationDelegateAdaptor(AppDelegate.self) private var delegate: AppDelegate
 
     static var delegate: AppDelegate = .shared
+
+    @Environment(\.scenePhase) private var scenePhase
 
     var body: some Scene {
         WindowGroup {
@@ -25,6 +28,12 @@ struct Squirkle_ConnectApp: App {
 			.onAppear {
 				Self.delegate = self.delegate
 				RemoteShortcuts.updateAppShortcutParameters()
+			}
+			// Leaving the app: widgets should show what was just playing
+			.onChange(of: scenePhase) { _, phase in
+				if phase == .background {
+					WidgetCenter.shared.reloadAllTimelines()
+				}
 			}
         }
     }

@@ -11,6 +11,7 @@ struct DeviceEntity: Identifiable, Codable, AppEntity {
     let connectionMethod: String
     var isActive: Bool
     var isPlaying: Bool
+    var useV2: Bool = false
 
     init(
         id: UUID = UUID(),
@@ -38,6 +39,7 @@ struct DeviceEntity: Identifiable, Codable, AppEntity {
 		self.connectionMethod = device.connectionMethod.rawValue
         self.isActive = device.isActive
         self.isPlaying = false
+        self.useV2 = device.useV2
     }
 
     static var defaultQuery: DeviceQuery = .init()
@@ -48,11 +50,11 @@ struct DeviceEntity: Identifiable, Codable, AppEntity {
     }
 
     // Never "throws" to prevent control name being displayed
-    func sendRequest(endpoint: String, method: String = "GET", body: [String: Any]? = nil) async -> (statusCode: Int, response: Any) {
+    func sendRequest(endpoint: String, method: String = "GET", body: [String: Any]? = nil, version: String = "v1") async -> (statusCode: Int, response: Any) {
         let baseURL = self.connectionMethod == "tunnel"
         ? "https://\(self.host)"
         : "http://\(self.host):10767"
-        guard let url = URL(string: "\(baseURL)/api/v1/\(endpoint)") else {
+        guard let url = URL(string: "\(baseURL)/api/\(version)/\(endpoint)") else {
             return (statusCode: -1, response: -1)
         }
 

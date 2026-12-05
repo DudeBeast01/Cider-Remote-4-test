@@ -1,6 +1,7 @@
 // Made by Lumaa
 
 import Foundation
+import WidgetKit
 
 class DeviceManager: ObservableObject {
     static let shared: DeviceManager = .init()
@@ -79,6 +80,7 @@ class DeviceManager: ObservableObject {
         if let encodedDevices = try? JSONEncoder().encode(devices) {
             UserDefaults.standard.set(encodedDevices, forKey: "savedDevices")
             UserDefaults.main.set(encodedDevices, forKey: "savedDevices")
+            WidgetCenter.shared.reloadAllTimelines()
         }
     }
 
