@@ -1,4 +1,4 @@
-// Made by Lumaa
+// Made by Lumaa, edited by claude/dudebeast01
 
 import SwiftUI
 
