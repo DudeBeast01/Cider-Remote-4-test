@@ -283,7 +283,7 @@ struct Changelog: Hashable, Identifiable {
 extension Changelog {
     /// Beta 27.0
     static var beta2700: Changelog {
-        var temp = Changelog(version: "Beta 27", authors: ["DudeBeast01", "Claude", "Deepseek V4.1 Flash (Opencode", "SubQ Savant 1.4 (Opencode)"]
+        var temp = Changelog(version: "Beta 27", authors: ["DudeBeast01", "Claude", "Deepseek V4.1 Flash (Opencode", "SubQ Savant 1.4 (Opencode)"])
         temp = temp
             .setChanges(additions: [
 				"A homescreen to be improved on in later builds",
@@ -298,7 +298,6 @@ extension Changelog {
         return temp
     }
 
-	extension Changelog {
     /// Remote 4.0.0
     static var v400: Changelog {
         var temp = Changelog(version: "4.0.0", authors: ["Lumaa", "Deadfrost"], commits: "41dc79a...v4")
