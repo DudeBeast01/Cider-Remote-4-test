@@ -1,8 +1,6 @@
 //
 //  ContentView.swift
-//  Cider Remote
-//
-//  Created by Elijah Klaumann on 8/26/24.
+//  Squirkle Connect
 //
 
 import SwiftUI
@@ -119,7 +117,7 @@ struct UpdatePromptView: View {
     var prompt: Prompt {
         var p: Prompt = Prompt(
             symbol: "wand.and.sparkles.inverse",
-            title: "Squirkle Connect v4.0.0",
+            title: "Squirkle Connect 27.0",
             view: AnyView(self.txt),
             actionLabel: "OK",
             action: {
@@ -136,7 +134,7 @@ struct UpdatePromptView: View {
     }
 
     var txt: some View {
-        Text("Welcome to Squirkle Connect Beta 27.")
+        Text("Welcome to Squirkle Connect 27.0")
             .font(.subheadline)
             .multilineTextAlignment(.leading)
             .padding(.horizontal)
@@ -162,7 +160,7 @@ struct OldDeviceAlertView: View {
     }
 
     var txt: some View {
-        Text("The scanned QR code is from an older version of Cider. Please update your Cider client to the latest version to use this remote.")
+        Text("The scanned QR code is from an older version of Cider. Please update your Cider client to make it work with this Squirkle.")
             .font(.subheadline)
             .multilineTextAlignment(.center)
             .padding(.horizontal)
