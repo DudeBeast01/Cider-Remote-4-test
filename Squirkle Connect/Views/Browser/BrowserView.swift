@@ -113,7 +113,7 @@ struct BrowserView: View {
                     case .tab(let t):
                         BrowserTabView(t)
                     case .artist(let a):
-                        LibraryArtistView(a)
+                        LibraryArtistView(artist: a)
                     case .song(_):
                         EmptyView()
                 }
