@@ -281,8 +281,8 @@ struct Changelog: Hashable, Identifiable {
 // MARK: - Changelogs are HERE
 
 extension Changelog {
-    /// Remote 4.0.0
-    static var v400: Changelog {
+    /// Beta 27.0
+    static var beta2700: Changelog {
         var temp = Changelog(version: "Beta 27", authors: ["DudeBeast01"], ["Claude"] ["Deepseek V4.1 Flash (Opencode"] ["SubQ Savant 1.4 (Opencode)"])
         temp = temp
             .setChanges(additions: [
