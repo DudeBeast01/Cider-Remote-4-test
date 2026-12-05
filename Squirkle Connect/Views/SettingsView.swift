@@ -10,6 +10,8 @@ struct SettingsView: View {
     @AppStorage("alwaysOn") private var alwaysOn: Bool = false
     @AppStorage("alertLiveActivity") private var alertLiveActivity: Bool = false
     @AppStorage("requireBiometricLock") private var requireBiometricLock: Bool = false
+    @AppStorage(LockScreenStyle.enabledKey) private var liveActivities: Bool = true
+    @AppStorage(LockScreenStyle.styleKey) private var lockScreenStyle: String = LockScreenStyle.system.rawValue
 
     // devices
     @AppStorage("deviceDetails") private var deviceDetails: Bool = false
@@ -31,6 +33,24 @@ struct SettingsView: View {
                     }
                 }
 
+                Section {
+                    Toggle("Live Activities", isOn: $liveActivities)
+
+                    if liveActivities {
+                        Picker("Style", selection: $lockScreenStyle) {
+                            ForEach(LockScreenStyle.allCases) { style in
+                                Text(style.title).tag(style.rawValue)
+                            }
+                        }
+                    }
+                } header: {
+                    Text("Lock Screen")
+                } footer: {
+                    Text("Apple player plays silent audio, so it stops other music on this iPhone while Cider is playing.")
+                }
+                .onChange(of: liveActivities) { _, _ in SystemNowPlaying.shared.resume() }
+                .onChange(of: lockScreenStyle) { _, _ in SystemNowPlaying.shared.resume() }
+
                 Section(header: Text("Advanced")) {
                     Toggle("Always-on Immersive", isOn: $alwaysOn)
 
@@ -43,6 +63,7 @@ struct SettingsView: View {
                             Text("Playback Notification")
                         }
                     }
+                    .disabled(!liveActivities || lockScreenStyle != LockScreenStyle.card.rawValue)
                 }
 
                 Section(header: Text("Devices")) {

@@ -12,6 +12,8 @@ struct UninteractableVideoPlayer: UIViewControllerRepresentable {
     func makeUIViewController(context: Context) -> UninteractableAVVideoPlayer {
         let customPlayerVC = UninteractableAVVideoPlayer()
         customPlayerVC.player = player // Set the AVPlayer
+        customPlayerVC.updatesNowPlayingInfoCenter = false
+        player.isMuted = true
         customPlayerVC.showsPlaybackControls = false
         customPlayerVC.showsTimecodes = false
         return customPlayerVC

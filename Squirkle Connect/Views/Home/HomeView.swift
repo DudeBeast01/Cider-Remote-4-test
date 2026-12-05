@@ -91,6 +91,7 @@ struct HomeView: View {
             }
         }
         .task(id: device.id) {
+            UserDefaults.standard.set(device.id.uuidString, forKey: SystemNowPlaying.deviceKey)
             while !Task.isCancelled {
                 // The full player does its own updating while it is open
                 if viewingDevice == nil {

@@ -17,7 +17,7 @@ class LiveActivityManager {
     }
 
     func startActivity(using track: Track) {
-        guard let device else { return }
+        guard LockScreenStyle.current == .card, let device else { return }
 
         if activity != nil {
             Task {
@@ -81,7 +81,7 @@ class LiveActivityManager {
 
     /// Starts the activity, or brings it up to date with the player
     func show(_ track: Track, position: Double, duration: Double, isPlaying: Bool) async {
-        guard let device else { return }
+        guard LockScreenStyle.current == .card, let device else { return }
 
         var display = DisplayingTrack(from: track)
         display.position = position

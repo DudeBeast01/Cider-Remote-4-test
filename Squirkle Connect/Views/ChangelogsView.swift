@@ -290,6 +290,8 @@ extension Changelog {
                 "Library, Home and Search tabs",
                 "Search Apple Music for songs, albums, artists and playlists, with recent searches",
                 "Songs and Artists in the Library, including an artist's albums",
+                "Apple's own Now Playing player on the Lock Screen and Dynamic Island, with a seek bar",
+                "A setting to turn Live Activities off or choose their style",
                 "A mini player in Liquid Glass that joins the tab bar when you scroll down",
                 "Home Screen, Lock Screen and StandBy widgets: Now Playing, Quick Controls and Devices",
                 "Control Center buttons for volume and switching the widget device",
@@ -300,7 +302,7 @@ extension Changelog {
                 "The new device prompt shows the computer's operating system icon",
                 "All new Squirkle Connect name, logo and app icon"
             ], modifications: [
-                "The Live Activity is now a media player with artwork, progress, previous, play/pause and next",
+                "The Squirkle card Live Activity is now a media player with artwork, progress, previous, play/pause and next",
                 "Manage Devices is now a button in the top corner instead of the first screen",
                 "The Library loads more as you scroll",
                 "The New Device Found prompt is now Add new device?",

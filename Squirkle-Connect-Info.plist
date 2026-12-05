@@ -10,6 +10,7 @@
 	<array>
 		<string>fetch</string>
 		<string>processing</string>
+		<string>audio</string>
 	</array>
 	<key>NSFaceIDUsageDescription</key>
 	<string>Squirkle Connect uses Face ID to keep your paired devices private.</string>

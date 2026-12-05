@@ -125,6 +125,7 @@ struct MusicPlayerView: View {
 
     var body: some View {
         playerBody
+            .onAppear { UserDefaults.standard.set(device.id.uuidString, forKey: SystemNowPlaying.deviceKey) }
             .onChange(of: currentTrack?.id) { _, _ in scheduleLiveActivityUpdate() }
             .onChange(of: isPlaying) { _, _ in scheduleLiveActivityUpdate() }
             .onChange(of: duration) { _, _ in scheduleLiveActivityUpdate() }

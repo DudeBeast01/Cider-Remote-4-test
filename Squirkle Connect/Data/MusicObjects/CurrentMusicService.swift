@@ -81,7 +81,11 @@ class CurrentMusicService: ObservableObject {
         // First try to get info from system music player
         guard let nowPlayingItem = systemMusicPlayer.nowPlayingItem else {
             // Fallback to MPNowPlayingInfoCenter for apps that use it
-            let nowPlayingInfo = MPNowPlayingInfoCenter.default().nowPlayingInfo
+            var nowPlayingInfo = MPNowPlayingInfoCenter.default().nowPlayingInfo
+            // Skip the entry we publish for Cider's music
+            if nowPlayingInfo?[MPNowPlayingInfoPropertyExternalContentIdentifier] as? String == SystemNowPlaying.contentID {
+                nowPlayingInfo = nil
+            }
             
             guard let nowPlayingInfo = nowPlayingInfo else {
                 DispatchQueue.main.async {

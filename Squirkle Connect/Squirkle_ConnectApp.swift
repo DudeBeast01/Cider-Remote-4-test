@@ -33,9 +33,13 @@ struct Squirkle_ConnectApp: App {
 			.onAppear {
 				Self.delegate = self.delegate
 				RemoteShortcuts.updateAppShortcutParameters()
+				SystemNowPlaying.shared.resume()
 			}
 			// Leaving the app: widgets should show what was just playing
 			.onChange(of: scenePhase) { _, phase in
+				if phase == .active {
+					SystemNowPlaying.shared.resume()
+				}
 				if phase == .background {
 					WidgetCenter.shared.reloadAllTimelines()
 				}
